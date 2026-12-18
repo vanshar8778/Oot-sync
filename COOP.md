@@ -1,0 +1,37 @@
+# Ship of Harkinian co-op build (synced enemies and bosses)
+
+This is Ship of Harkinian 9.3.2 with Anchor co-op extended so that players in the same room share:
+
+- **Enemies**: same positions and health. Anyone's hits and kills count for everyone.
+- **Mini-bosses and bosses**: the fight's state machine is shared. Each player sees the intro and death cutscene in their own game.
+- **Push blocks, pots, bushes and rocks**.
+- **Progress**: items, keys, flags, switches, torches and silver rupees, as stock Anchor does, plus merging saves instead of overwriting them.
+
+How it works: in each room, whoever has been there longest runs the enemies, and everyone else follows. If that player leaves or their game freezes, the next-longest player takes over.
+
+## Joining
+
+Everyone in the room **must use this exact build**. Anchor ignores players on a different build.
+
+1. Extract the zip into your existing Ship of Harkinian folder, replacing `soh.exe` and `soh.o2r`. That keeps your `oot.o2r`, saves and settings. (You can keep a backup copy of the old folder.)
+2. Start `soh.exe`, open **Settings → Network → Anchor**, enter your name and the group's **Room ID**, and click **Enable**.
+3. Load your save. You can teleport to other players from the Anchor room window.
+
+The default server (`anchor.hm64.org`) works as is. You don't need to host anything.
+
+Room settings (room owner only): **Sync Enemies & Push Blocks** is on by default. If enemy sync ever misbehaves, the owner can turn it off there and keep the rest of co-op.
+
+## Known rough edges
+
+- Things spawned during play that aren't in a room's spawn list (most projectiles, some summoned enemies) are still per-player.
+- A player who joins a room in the middle of a fight follows the fight already in progress.
+- Brief lag can make enemies snap to where the room owner has them.
+
+## Credits
+
+- Ship of Harkinian: HarbourMasters.
+- Anchor and its relay server: garrettjoecox.
+- Actor, boss and world sync: ported from sh1ftmaker's Ship of Harkinian web edition (`soh/soh/Network/Anchor/ActorSync.cpp`, `WorldSync.cpp`). Desktop fixes in this build:
+  - Animations are sent by resource name instead of a memory address.
+  - Disconnect clean-up runs on the game thread.
+  - Room ownership is handed over when the owner leaves.
