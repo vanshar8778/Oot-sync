@@ -33,6 +33,7 @@ extern "C" {
 #include "src/overlays/actors/ovl_En_Dh/z_en_dh.h"
 #include "src/overlays/actors/ovl_En_Vali/z_en_vali.h"
 #include "src/overlays/actors/ovl_En_Wf/z_en_wf.h"
+#include "src/overlays/actors/ovl_En_Dekubaba/z_en_dekubaba.h"
 #include "src/overlays/actors/ovl_En_Rd/z_en_rd.h"
 #include "src/overlays/actors/ovl_En_Fz/z_en_fz.h"
 #include "src/overlays/actors/ovl_Boss_Va/z_boss_va.h"
@@ -248,6 +249,19 @@ void EnVali_Frozen(EnVali* bari, PlayState* play);
 void EnVali_ReturnToLurk(EnVali* bari, PlayState* play);
 void EnVali_SetupDivideAndDie(EnVali* bari, PlayState* play);
 void EnVali_Draw(Actor* thisx, PlayState* play);
+void EnDekubaba_Grow(EnDekubaba* baba, PlayState* play);
+void EnDekubaba_Retract(EnDekubaba* baba, PlayState* play);
+void EnDekubaba_DecideLunge(EnDekubaba* baba, PlayState* play);
+void EnDekubaba_PrepareLunge(EnDekubaba* baba, PlayState* play);
+void EnDekubaba_Lunge(EnDekubaba* baba, PlayState* play);
+void EnDekubaba_PullBack(EnDekubaba* baba, PlayState* play);
+void EnDekubaba_Recover(EnDekubaba* baba, PlayState* play);
+void EnDekubaba_Hit(EnDekubaba* baba, PlayState* play);
+void EnDekubaba_StunnedVertical(EnDekubaba* baba, PlayState* play);
+void EnDekubaba_Sway(EnDekubaba* baba, PlayState* play);
+void EnDekubaba_PrunedSomersault(EnDekubaba* baba, PlayState* play);
+void EnDekubaba_ShrinkDie(EnDekubaba* baba, PlayState* play);
+void EnDekubaba_SetupShrinkDie(EnDekubaba* baba);
 void EnWf_Wait(EnWf* wolfos, PlayState* play);
 void EnWf_RunAtPlayer(EnWf* wolfos, PlayState* play);
 void EnWf_SearchForPlayer(EnWf* wolfos, PlayState* play);
@@ -2255,6 +2269,48 @@ const StateSyncDef sWolfos = {
     },
 };
 
+// Which of its stem's hitboxes are on, and which push Link back
+std::vector<SyncField> DekuBabaColliderFields() {
+    std::vector<SyncField> fields = { FIELD(EnDekubaba, collider.base.colType),
+                                      FLAGS(EnDekubaba, collider.base.acFlags, AC_ON | AC_HARD) };
+    for (size_t i = 1; i < ARRAY_COUNT(((EnDekubaba*)nullptr)->colliderElements); i++) {
+        size_t element = offsetof(EnDekubaba, colliderElements) + i * sizeof(ColliderJntSphElement);
+        fields.push_back(SyncField{ (u16)(element + offsetof(ColliderJntSphElement, info.bumperFlags)), 1, BUMP_ON });
+        fields.push_back(SyncField{ (u16)(element + offsetof(ColliderJntSphElement, info.ocElemFlags)), 1, OCELEM_ON });
+    }
+    return fields;
+}
+
+const StateSyncDef sDekuBaba = {
+    .name = "Deku Baba",
+    .actorId = ACTOR_EN_DEKUBABA,
+    .size = sizeof(EnDekubaba),
+    .actionOffset = offsetof(EnDekubaba, actionFunc),
+    // Not EnDekubaba_Wait: each game's comes up when a Link gets near it there
+    .fightActions = { ACTION(EnDekubaba_Grow), ACTION(EnDekubaba_Retract), ACTION(EnDekubaba_DecideLunge),
+                      ACTION(EnDekubaba_PrepareLunge), ACTION(EnDekubaba_Lunge), ACTION(EnDekubaba_PullBack),
+                      ACTION(EnDekubaba_Recover), ACTION(EnDekubaba_Hit), ACTION(EnDekubaba_StunnedVertical),
+                      ACTION(EnDekubaba_Sway), ACTION(EnDekubaba_PrunedSomersault), ACTION(EnDekubaba_ShrinkDie) },
+    .hitReactions = { ACTION(EnDekubaba_Hit), ACTION(EnDekubaba_StunnedVertical), ACTION(EnDekubaba_Sway) },
+    // Not EnDekubaba_DeadStickDrop: each game turns it into a stick (and not an enemy) itself
+    .deathActions = { ACTION(EnDekubaba_PrunedSomersault), ACTION(EnDekubaba_ShrinkDie) },
+    .skelAnimes = { offsetof(EnDekubaba, skelAnime) },
+    .fields = [] {
+        std::vector<SyncField> fields = { FIELDS(EnDekubaba, timer, stemSectionAngle), FIELD(Actor, scale),
+                                          FLAGS(Actor, flags, ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE),
+                                          FIELD(Actor, colorFilterParams), FIELD(Actor, colorFilterTimer) };
+        std::vector<SyncField> colliders = DekuBabaColliderFields();
+        fields.insert(fields.end(), colliders.begin(), colliders.end());
+        return fields;
+    }(),
+    .defeat = [](Actor* actor) {
+        actor->colChkInfo.health = 0;
+        EnDekubaba_SetupShrinkDie((EnDekubaba*)actor);
+        Enemy_StartFinishingBlow(gPlayState, actor);
+        return true;
+    },
+};
+
 const StateSyncDef sRedead = {
     .name = "Redead",
     .actorId = ACTOR_EN_RD,
@@ -2835,6 +2891,7 @@ const StateSyncDef sRanchHorse = {
 const std::vector<const StateSyncDef*>& StateSyncDefs() {
     static const std::vector<const StateSyncDef*> defs = {
         &sGohma,
+        &sDekuBaba,
         &sKingDodongo,
         &sPhantomGanon,
         &sPhantomGanonHorse,
