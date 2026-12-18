@@ -13,6 +13,8 @@
 #include <climits>
 #include <algorithm>
 
+#include "soh/ResourceManagerHelpers.h" // C++ header (declares C++ functions), so outside extern "C"
+
 extern "C" {
 #include "macros.h"
 #include "variables.h"
@@ -48,7 +50,6 @@ extern "C" {
 #include "src/overlays/actors/ovl_En_Kusa/z_en_kusa.h"
 #include "src/overlays/actors/ovl_En_Ishi/z_en_ishi.h"
 #include "src/overlays/actors/ovl_Bg_Ganon_Otyuka/z_bg_ganon_otyuka.h"
-#include "soh/ResourceManagerHelpers.h"
 void SkelAnime_SetUpdate(SkelAnime* skelAnime);
 extern PlayState* gPlayState;
 void ObjOshihiki_OnScene(ObjOshihiki* block, PlayState* play);

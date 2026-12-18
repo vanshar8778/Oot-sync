@@ -40,7 +40,7 @@ void DummyPlayer_Update(Actor* actor, PlayState* play);
 void DummyPlayer_Draw(Actor* actor, PlayState* play);
 void DummyPlayer_Destroy(Actor* actor, PlayState* play);
 
-typedef struct {
+typedef struct AnchorClient { // Named: MSVC rejects default member initializers in an unnamed typedef struct
     uint32_t clientId;
     std::string name;
     Color_RGB8 color;
@@ -90,7 +90,7 @@ typedef struct {
     Player* player;
 } AnchorClient;
 
-typedef struct {
+typedef struct RoomState {
     uint32_t ownerClientId;
     u8 pvpMode;           // 0 = off, 1 = on, 2 = on with friendly fire
     u8 showLocationsMode; // 0 = none, 1 = team, 2 = all
