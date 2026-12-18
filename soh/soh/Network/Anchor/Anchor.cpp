@@ -587,6 +587,8 @@ void Anchor::ProcessIncomingPacketQueue() {
                 AnchorActorSync::HandlePacket_ActorKill(payload);
             else if (packetType == BLOCK_PUSH)
                 AnchorActorSync::HandlePacket_BlockPush(payload);
+            else if (packetType == SYNC_TIME)
+                HandlePacket_SyncTime(payload);
             else if (packetType == BLOCK_POS)
                 AnchorActorSync::HandlePacket_BlockPos(payload);
             else if (packetType == BOSS_STATE)
@@ -608,6 +610,8 @@ void Anchor::ProcessIncomingPacketQueue() {
 
         isProcessingIncomingPacket = false;
     }
+
+    UpdateTimeSync();
 }
 
 // MARK: - Misc/Helpers

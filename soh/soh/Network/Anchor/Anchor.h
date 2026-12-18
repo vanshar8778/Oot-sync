@@ -166,6 +166,7 @@ class Anchor : public Network {
     void HandlePacket_UpdateTeamState(nlohmann::json payload);
     void HandlePacket_MergeTeamState(nlohmann::json payload);
     void HandlePacket_WorldEvent(nlohmann::json payload);
+    void HandlePacket_SyncTime(nlohmann::json payload);
 
     // World, flag and key item sync (WorldSync.h)
     bool pendingTeamStatePush = false;
@@ -214,6 +215,7 @@ class Anchor : public Network {
     inline static const std::string ACTOR_HEALTH = "ACTOR_HEALTH";
     inline static const std::string ACTOR_KILL = "ACTOR_KILL";
     inline static const std::string BLOCK_PUSH = "BLOCK_PUSH";
+    inline static const std::string SYNC_TIME = "SYNC_TIME";
     inline static const std::string BLOCK_POS = "BLOCK_POS";
     inline static const std::string BOSS_STATE = "BOSS_STATE";
     inline static const std::string BOSS_HIT = "BOSS_HIT";
@@ -281,6 +283,9 @@ class Anchor : public Network {
     void SendPacket_UpdateTeamState();
     void SendPacket_MergeTeamState();
     void SendPacket_WorldEvent(u8 kind, uint64_t actorKey);
+    void SendPacket_SyncTime(bool jump);
+    void UpdateTimeSync();
+    uint32_t TimeAuthorityId();
 };
 
 typedef enum {

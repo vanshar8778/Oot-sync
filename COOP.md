@@ -5,6 +5,7 @@ This is Ship of Harkinian 9.3.2 with Anchor co-op extended so that players in th
 - **Enemies**: same positions and health. Anyone's hits and kills count for everyone.
 - **Mini-bosses and bosses**: the fight's state machine is shared. Each player sees the intro and death cutscene in their own game.
 - **Push blocks, pots, bushes and rocks**.
+- **Time of day**: the room owner's clock is everyone's clock. Sun's Song or sleeping at an inn changes it for everyone.
 - **Progress**: items, keys, flags, switches, torches and silver rupees, as stock Anchor does, plus merging saves instead of overwriting them.
 
 How it works: in each room, whoever has been there longest runs the enemies, and everyone else follows. If that player leaves or their game freezes, the next-longest player takes over.
@@ -23,6 +24,8 @@ Room settings (room owner only): **Sync Enemies & Push Blocks** is on by default
 
 ## Known rough edges
 
+- Players only sync with others in the same version of an area: same age (child or adult) and, now that time is shared, the same time of day.
+- Hyrule Field's Stalchildren and Leevers are spawned during play, so they're still per-player.
 - Things spawned during play that aren't in a room's spawn list (most projectiles, some summoned enemies) are still per-player.
 - A player who joins a room in the middle of a fight follows the fight already in progress.
 - Brief lag can make enemies snap to where the room owner has them.
