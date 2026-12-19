@@ -34,6 +34,22 @@ extern "C" {
 #include "src/overlays/actors/ovl_En_Vali/z_en_vali.h"
 #include "src/overlays/actors/ovl_En_Wf/z_en_wf.h"
 #include "src/overlays/actors/ovl_En_Dekubaba/z_en_dekubaba.h"
+#include "src/overlays/actors/ovl_En_Firefly/z_en_firefly.h"
+#define this enSt // The header names a parameter this
+#include "src/overlays/actors/ovl_En_St/z_en_st.h"
+#undef this
+#include "src/overlays/actors/ovl_En_Dekunuts/z_en_dekunuts.h"
+#include "src/overlays/actors/ovl_En_Tite/z_en_tite.h"
+#include "src/overlays/actors/ovl_En_Okuta/z_en_okuta.h"
+#include "src/overlays/actors/ovl_En_Rr/z_en_rr.h"
+#include "src/overlays/actors/ovl_En_Mb/z_en_mb.h"
+#include "src/overlays/actors/ovl_En_Dodongo/z_en_dodongo.h"
+#include "src/overlays/actors/ovl_En_Dodojr/z_en_dodojr.h"
+#include "src/overlays/actors/ovl_En_Vm/z_en_vm.h"
+#include "src/overlays/actors/ovl_En_Crow/z_en_crow.h"
+#include "src/overlays/actors/ovl_En_Bili/z_en_bili.h"
+#include "src/overlays/actors/ovl_En_Goma/z_en_goma.h"
+#include "src/overlays/actors/ovl_En_Wallmas/z_en_wallmas.h"
 #include "src/overlays/actors/ovl_En_Rd/z_en_rd.h"
 #include "src/overlays/actors/ovl_En_Fz/z_en_fz.h"
 #include "src/overlays/actors/ovl_Boss_Va/z_boss_va.h"
@@ -249,6 +265,152 @@ void EnVali_Frozen(EnVali* bari, PlayState* play);
 void EnVali_ReturnToLurk(EnVali* bari, PlayState* play);
 void EnVali_SetupDivideAndDie(EnVali* bari, PlayState* play);
 void EnVali_Draw(Actor* thisx, PlayState* play);
+void EnFirefly_Die(EnFirefly* actor, PlayState* play);
+void EnFirefly_DisturbDiveAttack(EnFirefly* actor, PlayState* play);
+void EnFirefly_DiveAttack(EnFirefly* actor, PlayState* play);
+void EnFirefly_Fall(EnFirefly* actor, PlayState* play);
+void EnFirefly_FlyAway(EnFirefly* actor, PlayState* play);
+void EnFirefly_FlyIdle(EnFirefly* actor, PlayState* play);
+void EnFirefly_FrozenFall(EnFirefly* actor, PlayState* play);
+void EnFirefly_Rebound(EnFirefly* actor, PlayState* play);
+void EnFirefly_Stunned(EnFirefly* actor, PlayState* play);
+void EnFirefly_SetupFall(EnFirefly* keese);
+void EnSt_BounceAround(EnSt* actor, PlayState* play);
+void EnSt_Die(EnSt* actor, PlayState* play);
+void EnSt_FinishBouncing(EnSt* actor, PlayState* play);
+void EnSt_LandOnGround(EnSt* actor, PlayState* play);
+void EnSt_MoveToGround(EnSt* actor, PlayState* play);
+void EnSt_ReturnToCeiling(EnSt* actor, PlayState* play);
+void EnSt_WaitOnGround(EnSt* actor, PlayState* play);
+void EnDekunuts_BeDamaged(EnDekunuts* actor, PlayState* play);
+void EnDekunuts_BeStunned(EnDekunuts* actor, PlayState* play);
+void EnDekunuts_BeginRun(EnDekunuts* actor, PlayState* play);
+void EnDekunuts_Burrow(EnDekunuts* actor, PlayState* play);
+void EnDekunuts_Die(EnDekunuts* actor, PlayState* play);
+void EnDekunuts_Gasp(EnDekunuts* actor, PlayState* play);
+void EnDekunuts_LookAround(EnDekunuts* actor, PlayState* play);
+void EnDekunuts_Run(EnDekunuts* actor, PlayState* play);
+void EnDekunuts_Stand(EnDekunuts* actor, PlayState* play);
+void EnDekunuts_ThrowNut(EnDekunuts* actor, PlayState* play);
+void EnDekunuts_SetupDie(EnDekunuts* scrub);
+void EnTite_Attack(EnTite* actor, PlayState* play);
+void EnTite_DeathCry(EnTite* actor, PlayState* play);
+void EnTite_FlipOnBack(EnTite* actor, PlayState* play);
+void EnTite_FlipUpright(EnTite* actor, PlayState* play);
+void EnTite_Idle(EnTite* actor, PlayState* play);
+void EnTite_MoveTowardPlayer(EnTite* actor, PlayState* play);
+void EnTite_Recoil(EnTite* actor, PlayState* play);
+void EnTite_Stunned(EnTite* actor, PlayState* play);
+void EnTite_TurnTowardPlayer(EnTite* actor, PlayState* play);
+void EnTite_SetupDeathCry(EnTite* tektite);
+void EnOkuta_Appear(EnOkuta* actor, PlayState* play);
+void EnOkuta_Die(EnOkuta* actor, PlayState* play);
+void EnOkuta_Freeze(EnOkuta* actor, PlayState* play);
+void EnOkuta_Hide(EnOkuta* actor, PlayState* play);
+void EnOkuta_Shoot(EnOkuta* actor, PlayState* play);
+void EnOkuta_WaitToDie(EnOkuta* actor, PlayState* play);
+void EnOkuta_WaitToShoot(EnOkuta* actor, PlayState* play);
+void EnOkuta_SetupWaitToDie(EnOkuta* octorok);
+void EnRr_Approach(EnRr* actor, PlayState* play);
+void EnRr_Damage(EnRr* actor, PlayState* play);
+void EnRr_Death(EnRr* actor, PlayState* play);
+void EnRr_GrabPlayer(EnRr* actor, PlayState* play);
+void EnRr_Reach(EnRr* actor, PlayState* play);
+void EnRr_Retreat(EnRr* actor, PlayState* play);
+void EnRr_Stunned(EnRr* actor, PlayState* play);
+void EnRr_SetupDeath(EnRr* likeLike);
+void EnMb_ClubAttack(EnMb* actor, PlayState* play);
+void EnMb_ClubDamaged(EnMb* actor, PlayState* play);
+void EnMb_ClubDamagedWhileKneeling(EnMb* actor, PlayState* play);
+void EnMb_ClubDead(EnMb* actor, PlayState* play);
+void EnMb_ClubWaitAfterAttack(EnMb* actor, PlayState* play);
+void EnMb_ClubWaitPlayerNear(EnMb* actor, PlayState* play);
+void EnMb_SpearDamaged(EnMb* actor, PlayState* play);
+void EnMb_SpearDead(EnMb* actor, PlayState* play);
+void EnMb_SpearEndChargeQuick(EnMb* actor, PlayState* play);
+void EnMb_SpearGuardLookAround(EnMb* actor, PlayState* play);
+void EnMb_SpearGuardPrepareAndCharge(EnMb* actor, PlayState* play);
+void EnMb_SpearGuardWalk(EnMb* actor, PlayState* play);
+void EnMb_SpearPatrolEndCharge(EnMb* actor, PlayState* play);
+void EnMb_SpearPatrolImmediateCharge(EnMb* actor, PlayState* play);
+void EnMb_SpearPatrolPrepareAndCharge(EnMb* actor, PlayState* play);
+void EnMb_SpearPatrolTurnTowardsWaypoint(EnMb* actor, PlayState* play);
+void EnMb_SpearPatrolWalkTowardsWaypoint(EnMb* actor, PlayState* play);
+void EnMb_Stunned(EnMb* actor, PlayState* play);
+void EnMb_SetupClubDead(EnMb* moblin);
+void EnMb_SetupSpearDead(EnMb* moblin);
+void EnDodongo_BreatheFire(EnDodongo* actor, PlayState* play);
+void EnDodongo_Death(EnDodongo* actor, PlayState* play);
+void EnDodongo_EndBreatheFire(EnDodongo* actor, PlayState* play);
+void EnDodongo_Idle(EnDodongo* actor, PlayState* play);
+void EnDodongo_Stunned(EnDodongo* actor, PlayState* play);
+void EnDodongo_SwallowBomb(EnDodongo* actor, PlayState* play);
+void EnDodongo_SweepTail(EnDodongo* actor, PlayState* play);
+void EnDodongo_Walk(EnDodongo* actor, PlayState* play);
+void EnDodongo_SetupDeath(EnDodongo* dodongo, PlayState* play);
+void EnDodojr_CrawlTowardsTarget(EnDodojr* actor, PlayState* play);
+void EnDodojr_DeathSequence(EnDodojr* actor, PlayState* play);
+void EnDodojr_EatBomb(EnDodojr* actor, PlayState* play);
+void EnDodojr_EmergeFromGround(EnDodojr* actor, PlayState* play);
+void EnDodojr_JumpAttackBounce(EnDodojr* actor, PlayState* play);
+void EnDodojr_StandardDeathBounce(EnDodojr* actor, PlayState* play);
+void EnDodojr_Stunned(EnDodojr* actor, PlayState* play);
+void EnDodojr_StunnedBounce(EnDodojr* actor, PlayState* play);
+void EnDodojr_SwallowBomb(EnDodojr* actor, PlayState* play);
+void EnDodojr_SwallowedBombDeathBounce(EnDodojr* actor, PlayState* play);
+void EnDodojr_SwallowedBombDeathSequence(EnDodojr* actor, PlayState* play);
+void EnDodojr_WaitFreezeFrames(EnDodojr* actor, PlayState* play);
+void EnDodojr_SetupStandardDeathBounce(EnDodojr* babyDodongo);
+void EnVm_Attack(EnVm* actor, PlayState* play);
+void EnVm_Die(EnVm* actor, PlayState* play);
+void EnVm_Stun(EnVm* actor, PlayState* play);
+void EnVm_Wait(EnVm* actor, PlayState* play);
+void EnVm_SetupDie(EnVm* beamos);
+void EnCrow_Damaged(EnCrow* actor, PlayState* play);
+void EnCrow_Die(EnCrow* actor, PlayState* play);
+void EnCrow_DiveAttack(EnCrow* actor, PlayState* play);
+void EnCrow_FlyIdle(EnCrow* actor, PlayState* play);
+void EnCrow_Respawn(EnCrow* actor, PlayState* play);
+void EnCrow_TurnAway(EnCrow* actor, PlayState* play);
+void EnCrow_SetupDamaged(EnCrow* guay, PlayState* play);
+void EnBili_ApproachPlayer(EnBili* actor, PlayState* play);
+void EnBili_Burnt(EnBili* actor, PlayState* play);
+void EnBili_Climb(EnBili* actor, PlayState* play);
+void EnBili_Die(EnBili* actor, PlayState* play);
+void EnBili_DischargeLightning(EnBili* actor, PlayState* play);
+void EnBili_FloatIdle(EnBili* actor, PlayState* play);
+void EnBili_Frozen(EnBili* actor, PlayState* play);
+void EnBili_Recoil(EnBili* actor, PlayState* play);
+void EnBili_SetNewHomeHeight(EnBili* actor, PlayState* play);
+void EnBili_SpawnedFlyApart(EnBili* actor, PlayState* play);
+void EnBili_Stunned(EnBili* actor, PlayState* play);
+void EnBili_SetupDie(EnBili* biri);
+void EnGoma_ChasePlayer(EnGoma* actor, PlayState* play);
+void EnGoma_Dead(EnGoma* actor, PlayState* play);
+void EnGoma_Die(EnGoma* actor, PlayState* play);
+void EnGoma_EggFallToGround(EnGoma* actor, PlayState* play);
+void EnGoma_Flee(EnGoma* actor, PlayState* play);
+void EnGoma_Hatch(EnGoma* actor, PlayState* play);
+void EnGoma_Hurt(EnGoma* actor, PlayState* play);
+void EnGoma_Jump(EnGoma* actor, PlayState* play);
+void EnGoma_Land(EnGoma* actor, PlayState* play);
+void EnGoma_PrepareJump(EnGoma* actor, PlayState* play);
+void EnGoma_Stand(EnGoma* actor, PlayState* play);
+void EnGoma_Stunned(EnGoma* actor, PlayState* play);
+void EnGoma_SetupDie(EnGoma* larva);
+void EnWallmas_Cooldown(EnWallmas* actor, PlayState* play);
+void EnWallmas_Die(EnWallmas* actor, PlayState* play);
+void EnWallmas_Drop(EnWallmas* actor, PlayState* play);
+void EnWallmas_JumpToCeiling(EnWallmas* actor, PlayState* play);
+void EnWallmas_Land(EnWallmas* actor, PlayState* play);
+void EnWallmas_ReturnToCeiling(EnWallmas* actor, PlayState* play);
+void EnWallmas_Stand(EnWallmas* actor, PlayState* play);
+void EnWallmas_Stun(EnWallmas* actor, PlayState* play);
+void EnWallmas_TakeDamage(EnWallmas* actor, PlayState* play);
+void EnWallmas_TakePlayer(EnWallmas* actor, PlayState* play);
+void EnWallmas_WaitToDrop(EnWallmas* actor, PlayState* play);
+void EnWallmas_Walk(EnWallmas* actor, PlayState* play);
+void EnWallmas_SetupDie(EnWallmas* wallmaster, PlayState* play);
 void EnDekubaba_Grow(EnDekubaba* baba, PlayState* play);
 void EnDekubaba_Retract(EnDekubaba* baba, PlayState* play);
 void EnDekubaba_DecideLunge(EnDekubaba* baba, PlayState* play);
@@ -2269,6 +2431,282 @@ const StateSyncDef sWolfos = {
     },
 };
 
+const StateSyncDef sKeese = {
+    .name = "Keese",
+    .actorId = ACTOR_EN_FIREFLY,
+    .size = sizeof(EnFirefly),
+    .actionOffset = offsetof(EnFirefly, actionFunc),
+    // Not EnFirefly_Perch: each game's takes off when a Link comes near it there
+    .fightActions = { ACTION(EnFirefly_FlyIdle), ACTION(EnFirefly_DiveAttack), ACTION(EnFirefly_DisturbDiveAttack), ACTION(EnFirefly_FlyAway), ACTION(EnFirefly_Rebound), ACTION(EnFirefly_Stunned), ACTION(EnFirefly_Fall), ACTION(EnFirefly_FrozenFall), ACTION(EnFirefly_Die) },
+    .hitReactions = { ACTION(EnFirefly_Stunned), ACTION(EnFirefly_Fall), ACTION(EnFirefly_FrozenFall) },
+    .deathActions = { ACTION(EnFirefly_Fall), ACTION(EnFirefly_FrozenFall), ACTION(EnFirefly_Die) },
+    .skelAnimes = { offsetof(EnFirefly, skelAnime) },
+    .fields = { FIELDS(EnFirefly, auraType, targetPitch), FIELD(EnFirefly, maxAltitude), FLAGS(Actor, flags, ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE), FIELD(Actor, colorFilterParams), FIELD(Actor, colorFilterTimer), FIELD(Actor, scale) },
+    .defeat = [](Actor* actor) {
+        actor->colChkInfo.health = 0;
+        EnFirefly_SetupFall((EnFirefly*)actor);
+        Enemy_StartFinishingBlow(gPlayState, actor);
+        return true;
+    },
+};
+
+const StateSyncDef sSkulltula = {
+    .name = "Skulltula",
+    .actorId = ACTOR_EN_ST,
+    .size = sizeof(EnSt),
+    .actionOffset = offsetof(EnSt, actionFunc),
+    // Not waiting on the ceiling: each game's drops when a Link comes under it there
+    .fightActions = { ACTION(EnSt_MoveToGround), ACTION(EnSt_WaitOnGround), ACTION(EnSt_LandOnGround), ACTION(EnSt_ReturnToCeiling), ACTION(EnSt_BounceAround), ACTION(EnSt_FinishBouncing), ACTION(EnSt_Die) },
+    .deathActions = { ACTION(EnSt_BounceAround), ACTION(EnSt_FinishBouncing), ACTION(EnSt_Die) },
+    .skelAnimes = { offsetof(EnSt, skelAnime) },
+    .fields = { FIELDS(EnSt, initalYaw, teethB), FIELD(EnSt, ceilingPos), FIELDS(EnSt, colliderScale, swayAngle), FLAGS(Actor, flags, ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE), FIELD(Actor, colorFilterParams), FIELD(Actor, colorFilterTimer), FIELD(Actor, scale) },
+    .defeat = [](Actor* actor) {
+        actor->colChkInfo.health = 0;
+        EnSt* st = (EnSt*)actor;
+        actor->flags &= ~ACTOR_FLAG_ATTENTION_ENABLED;
+        st->groundBounces = 3;
+        st->deathTimer = 20;
+        actor->gravity = -1.0f;
+        st->actionFunc = EnSt_BounceAround;
+        Enemy_StartFinishingBlow(gPlayState, actor);
+        return true;
+    },
+};
+
+const StateSyncDef sDekuScrub = {
+    .name = "Deku Scrub",
+    .actorId = ACTOR_EN_DEKUNUTS,
+    .size = sizeof(EnDekunuts),
+    .match = [](Actor* actor) { return actor->params != 10 /* DEKUNUTS_FLOWER */; },
+    .actionOffset = offsetof(EnDekunuts, actionFunc),
+    // Not EnDekunuts_Wait: each game's pops out of its flower when a Link comes near it there
+    .fightActions = { ACTION(EnDekunuts_LookAround), ACTION(EnDekunuts_Stand), ACTION(EnDekunuts_ThrowNut), ACTION(EnDekunuts_Burrow), ACTION(EnDekunuts_BeginRun), ACTION(EnDekunuts_Run), ACTION(EnDekunuts_Gasp), ACTION(EnDekunuts_BeDamaged), ACTION(EnDekunuts_BeStunned), ACTION(EnDekunuts_Die) },
+    .hitReactions = { ACTION(EnDekunuts_BeDamaged), ACTION(EnDekunuts_BeStunned), ACTION(EnDekunuts_Gasp) },
+    .deathActions = { ACTION(EnDekunuts_Die) },
+    .skelAnimes = { offsetof(EnDekunuts, skelAnime) },
+    .fields = { FIELDS(EnDekunuts, playWalkSound, shotsPerRound), FLAGS(EnDekunuts, collider.base.acFlags, AC_ON), FLAGS(Actor, flags, ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE), FIELD(Actor, colorFilterParams), FIELD(Actor, colorFilterTimer), FIELD(Actor, scale) },
+    .defeat = [](Actor* actor) {
+        actor->colChkInfo.health = 0;
+        EnDekunuts_SetupDie((EnDekunuts*)actor);
+        Enemy_StartFinishingBlow(gPlayState, actor);
+        return true;
+    },
+};
+
+const StateSyncDef sTektite = {
+    .name = "Tektite",
+    .actorId = ACTOR_EN_TITE,
+    .size = sizeof(EnTite),
+    .actionOffset = offsetof(EnTite, actionFunc),
+    .fightActions = { ACTION(EnTite_Idle), ACTION(EnTite_TurnTowardPlayer), ACTION(EnTite_MoveTowardPlayer), ACTION(EnTite_Attack), ACTION(EnTite_Recoil), ACTION(EnTite_Stunned), ACTION(EnTite_FlipOnBack), ACTION(EnTite_FlipUpright), ACTION(EnTite_DeathCry) },
+    .hitReactions = { ACTION(EnTite_Recoil), ACTION(EnTite_Stunned), ACTION(EnTite_FlipOnBack) },
+    .deathActions = { ACTION(EnTite_DeathCry) },
+    .skelAnimes = { offsetof(EnTite, skelAnime) },
+    .fields = { FIELDS(EnTite, action, flipState), FIELDS(EnTite, unk_2DC, damageEffect), FLAGS(Actor, flags, ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE), FIELD(Actor, colorFilterParams), FIELD(Actor, colorFilterTimer), FIELD(Actor, scale) },
+    .defeat = [](Actor* actor) {
+        actor->colChkInfo.health = 0;
+        EnTite_SetupDeathCry((EnTite*)actor);
+        Enemy_StartFinishingBlow(gPlayState, actor);
+        return true;
+    },
+};
+
+const StateSyncDef sOctorok = {
+    .name = "Octorok",
+    .actorId = ACTOR_EN_OKUTA,
+    .size = sizeof(EnOkuta),
+    .match = [](Actor* actor) { return actor->params == 0; },
+    .actionOffset = offsetof(EnOkuta, actionFunc),
+    // Not EnOkuta_WaitToAppear: each game's comes up when a Link comes near it there. Its rocks are its own
+    .fightActions = { ACTION(EnOkuta_Appear), ACTION(EnOkuta_Hide), ACTION(EnOkuta_WaitToShoot), ACTION(EnOkuta_Shoot), ACTION(EnOkuta_Freeze), ACTION(EnOkuta_WaitToDie), ACTION(EnOkuta_Die) },
+    .hitReactions = { ACTION(EnOkuta_Freeze), ACTION(EnOkuta_WaitToDie) },
+    .deathActions = { ACTION(EnOkuta_WaitToDie), ACTION(EnOkuta_Die) },
+    .skelAnimes = { offsetof(EnOkuta, skelAnime) },
+    .fields = { FIELDS(EnOkuta, timer, numShots), FIELDS(EnOkuta, jumpHeight, headScale), FLAGS(Actor, flags, ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE), FIELD(Actor, colorFilterParams), FIELD(Actor, colorFilterTimer), FIELD(Actor, scale) },
+    .defeat = [](Actor* actor) {
+        actor->colChkInfo.health = 0;
+        EnOkuta_SetupWaitToDie((EnOkuta*)actor);
+        Enemy_StartFinishingBlow(gPlayState, actor);
+        return true;
+    },
+};
+
+const StateSyncDef sLikeLike = {
+    .name = "Like Like",
+    .actorId = ACTOR_EN_RR,
+    .size = sizeof(EnRr),
+    .actionOffset = offsetof(EnRr, actionFunc),
+    // Holding Link, and what it ate, is about this game's own Link
+    .fightActions = { ACTION(EnRr_Approach), ACTION(EnRr_Reach), ACTION(EnRr_Retreat), ACTION(EnRr_GrabPlayer), ACTION(EnRr_Damage), ACTION(EnRr_Stunned), ACTION(EnRr_Death) },
+    .hitReactions = { ACTION(EnRr_Damage), ACTION(EnRr_Stunned) },
+    .localActions = { ACTION(EnRr_GrabPlayer) },
+    .deathActions = { ACTION(EnRr_Death) },
+    .fields = { FIELDS(EnRr, frameCount, scrollTimer), FIELDS(EnRr, invincibilityTimer, wobbleSizeTarget),
+                FIELD(EnRr, bodySegs), FIELDS(EnRr, segMoveRate, shrinkRate), FIELDS(EnRr, reachState, isDead),
+                FIELDS(EnRr, retreat, stopScroll), FLAGS(Actor, flags, ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE),
+                FIELD(Actor, colorFilterParams), FIELD(Actor, colorFilterTimer), FIELD(Actor, scale) },
+    .defeat = [](Actor* actor) {
+        actor->colChkInfo.health = 0;
+        EnRr_SetupDeath((EnRr*)actor);
+        Enemy_StartFinishingBlow(gPlayState, actor);
+        return true;
+    },
+};
+
+const StateSyncDef sMoblin = {
+    .name = "Moblin",
+    .actorId = ACTOR_EN_MB,
+    .size = sizeof(EnMb),
+    .actionOffset = offsetof(EnMb, actionFunc),
+    .fightActions = { ACTION(EnMb_ClubWaitPlayerNear), ACTION(EnMb_ClubAttack), ACTION(EnMb_ClubWaitAfterAttack), ACTION(EnMb_ClubDamaged), ACTION(EnMb_ClubDamagedWhileKneeling), ACTION(EnMb_ClubDead), ACTION(EnMb_SpearGuardLookAround), ACTION(EnMb_SpearGuardWalk), ACTION(EnMb_SpearGuardPrepareAndCharge), ACTION(EnMb_SpearEndChargeQuick), ACTION(EnMb_SpearPatrolTurnTowardsWaypoint), ACTION(EnMb_SpearPatrolWalkTowardsWaypoint), ACTION(EnMb_SpearPatrolPrepareAndCharge), ACTION(EnMb_SpearPatrolImmediateCharge), ACTION(EnMb_SpearPatrolEndCharge), ACTION(EnMb_SpearDamaged), ACTION(EnMb_SpearDead), ACTION(EnMb_Stunned) },
+    .hitReactions = { ACTION(EnMb_ClubDamaged), ACTION(EnMb_ClubDamagedWhileKneeling), ACTION(EnMb_SpearDamaged), ACTION(EnMb_Stunned) },
+    .deathActions = { ACTION(EnMb_ClubDead), ACTION(EnMb_SpearDead) },
+    .skelAnimes = { offsetof(EnMb, skelAnime) },
+    .fields = { FIELD(EnMb, damageEffect), FIELD(EnMb, state), FIELDS(EnMb, iceEffectTimer, attack), FIELD(EnMb, waypointPos), FIELDS(EnMb, waypoint, playerDetectionRange), FLAGS(Actor, flags, ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE), FIELD(Actor, colorFilterParams), FIELD(Actor, colorFilterTimer), FIELD(Actor, scale) },
+    .defeat = [](Actor* actor) {
+        actor->colChkInfo.health = 0;
+        if (actor->params == 0) { // ENMB_TYPE_CLUB
+            EnMb_SetupClubDead((EnMb*)actor);
+        } else {
+            EnMb_SetupSpearDead((EnMb*)actor);
+        }
+        Enemy_StartFinishingBlow(gPlayState, actor);
+        return true;
+    },
+};
+
+const StateSyncDef sDodongo = {
+    .name = "Dodongo",
+    .actorId = ACTOR_EN_DODONGO,
+    .size = sizeof(EnDodongo),
+    .actionOffset = offsetof(EnDodongo, actionFunc),
+    // SwallowBomb: it ate a bomb, which only the game that threw it sees
+    .fightActions = { ACTION(EnDodongo_Idle), ACTION(EnDodongo_Walk), ACTION(EnDodongo_SweepTail), ACTION(EnDodongo_BreatheFire), ACTION(EnDodongo_EndBreatheFire), ACTION(EnDodongo_Stunned), ACTION(EnDodongo_SwallowBomb), ACTION(EnDodongo_Death) },
+    .hitReactions = { ACTION(EnDodongo_Stunned), ACTION(EnDodongo_SwallowBomb) },
+    .deathActions = { ACTION(EnDodongo_Death) },
+    .skelAnimes = { offsetof(EnDodongo, skelAnime) },
+    .fields = { FIELD(EnDodongo, actionState), FIELDS(EnDodongo, timer, iceTimer), FIELD(EnDodongo, rightFootStep), FIELD(EnDodongo, bodyScale), FIELDS(EnDodongo, bombSmokePrimColor, damageEffect), FLAGS(Actor, flags, ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE), FIELD(Actor, colorFilterParams), FIELD(Actor, colorFilterTimer), FIELD(Actor, scale) },
+    .defeat = [](Actor* actor) {
+        actor->colChkInfo.health = 0;
+        EnDodongo_SetupDeath((EnDodongo*)actor, gPlayState);
+        Enemy_StartFinishingBlow(gPlayState, actor);
+        return true;
+    },
+};
+
+const StateSyncDef sBabyDodongo = {
+    .name = "Baby Dodongo",
+    .actorId = ACTOR_EN_DODOJR,
+    .size = sizeof(EnDodojr),
+    .actionOffset = offsetof(EnDodojr, actionFunc),
+    // Not EnDodojr_WaitUnderground: each game's comes out when a Link comes near it there
+    .fightActions = { ACTION(EnDodojr_EmergeFromGround), ACTION(EnDodojr_CrawlTowardsTarget), ACTION(EnDodojr_JumpAttackBounce), ACTION(EnDodojr_Stunned), ACTION(EnDodojr_StunnedBounce), ACTION(EnDodojr_SwallowBomb), ACTION(EnDodojr_EatBomb), ACTION(EnDodojr_WaitFreezeFrames), ACTION(EnDodojr_StandardDeathBounce), ACTION(EnDodojr_DeathSequence), ACTION(EnDodojr_SwallowedBombDeathBounce), ACTION(EnDodojr_SwallowedBombDeathSequence) },
+    .hitReactions = { ACTION(EnDodojr_Stunned), ACTION(EnDodojr_StunnedBounce), ACTION(EnDodojr_SwallowBomb), ACTION(EnDodojr_EatBomb) },
+    .deathActions = { ACTION(EnDodojr_WaitFreezeFrames), ACTION(EnDodojr_StandardDeathBounce), ACTION(EnDodojr_DeathSequence), ACTION(EnDodojr_SwallowedBombDeathBounce), ACTION(EnDodojr_SwallowedBombDeathSequence) },
+    .skelAnimes = { offsetof(EnDodojr, skelAnime) },
+    .fields = { FIELDS(EnDodojr, counter, rootScale), FLAGS(Actor, flags, ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE), FIELD(Actor, colorFilterParams), FIELD(Actor, colorFilterTimer), FIELD(Actor, scale) },
+    .defeat = [](Actor* actor) {
+        actor->colChkInfo.health = 0;
+        EnDodojr_SetupStandardDeathBounce((EnDodojr*)actor);
+        Enemy_StartFinishingBlow(gPlayState, actor);
+        return true;
+    },
+};
+
+const StateSyncDef sBeamos = {
+    .name = "Beamos",
+    .actorId = ACTOR_EN_VM,
+    .size = sizeof(EnVm),
+    .actionOffset = offsetof(EnVm, actionFunc),
+    .fightActions = { ACTION(EnVm_Wait), ACTION(EnVm_Attack), ACTION(EnVm_Stun), ACTION(EnVm_Die) },
+    .hitReactions = { ACTION(EnVm_Stun) },
+    .deathActions = { ACTION(EnVm_Die) },
+    .skelAnimes = { offsetof(EnVm, skelAnime) },
+    .fields = { FIELDS(EnVm, beamSightRange, timer), FIELDS(EnVm, beamScale, beamSpeed), FLAGS(Actor, flags, ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE), FIELD(Actor, colorFilterParams), FIELD(Actor, colorFilterTimer), FIELD(Actor, scale) },
+    .defeat = [](Actor* actor) {
+        actor->colChkInfo.health = 0;
+        EnVm_SetupDie((EnVm*)actor);
+        Enemy_StartFinishingBlow(gPlayState, actor);
+        return true;
+    },
+};
+
+const StateSyncDef sGuay = {
+    .name = "Guay",
+    .actorId = ACTOR_EN_CROW,
+    .size = sizeof(EnCrow),
+    .actionOffset = offsetof(EnCrow, actionFunc),
+    .fightActions = { ACTION(EnCrow_FlyIdle), ACTION(EnCrow_DiveAttack), ACTION(EnCrow_TurnAway), ACTION(EnCrow_Damaged), ACTION(EnCrow_Die), ACTION(EnCrow_Respawn) },
+    .hitReactions = { ACTION(EnCrow_Damaged) },
+    .deathActions = { ACTION(EnCrow_Damaged), ACTION(EnCrow_Die) },
+    .skelAnimes = { offsetof(EnCrow, skelAnime) },
+    .fields = { FIELDS(EnCrow, timer, aimRotY), FLAGS(EnCrow, collider.base.acFlags, AC_ON), FLAGS(Actor, flags, ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE), FIELD(Actor, colorFilterParams), FIELD(Actor, colorFilterTimer), FIELD(Actor, scale) },
+    .defeat = [](Actor* actor) {
+        actor->colChkInfo.health = 0;
+        EnCrow_SetupDamaged((EnCrow*)actor, gPlayState);
+        Enemy_StartFinishingBlow(gPlayState, actor);
+        return true;
+    },
+};
+
+const StateSyncDef sBiri = {
+    .name = "Biri",
+    .actorId = ACTOR_EN_BILI,
+    .size = sizeof(EnBili),
+    .actionOffset = offsetof(EnBili, actionFunc),
+    .fightActions = { ACTION(EnBili_FloatIdle), ACTION(EnBili_ApproachPlayer), ACTION(EnBili_SetNewHomeHeight), ACTION(EnBili_Climb), ACTION(EnBili_DischargeLightning), ACTION(EnBili_Recoil), ACTION(EnBili_Stunned), ACTION(EnBili_Burnt), ACTION(EnBili_Frozen), ACTION(EnBili_SpawnedFlyApart), ACTION(EnBili_Die) },
+    .hitReactions = { ACTION(EnBili_Recoil), ACTION(EnBili_Stunned), ACTION(EnBili_Burnt), ACTION(EnBili_Frozen), ACTION(EnBili_DischargeLightning) },
+    .deathActions = { ACTION(EnBili_Die) },
+    .skelAnimes = { offsetof(EnBili, skelAnime) },
+    .fields = { FIELDS(EnBili, tentaclesTexIndex, timer), FLAGS(EnBili, collider.base.acFlags, AC_ON), FLAGS(Actor, flags, ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE), FIELD(Actor, colorFilterParams), FIELD(Actor, colorFilterTimer), FIELD(Actor, scale) },
+    .defeat = [](Actor* actor) {
+        actor->colChkInfo.health = 0;
+        EnBili_SetupDie((EnBili*)actor);
+        Enemy_StartFinishingBlow(gPlayState, actor);
+        return true;
+    },
+};
+
+const StateSyncDef sGohmaLarva = {
+    .name = "Gohma Larva",
+    .actorId = ACTOR_EN_GOMA,
+    .size = sizeof(EnGoma),
+    .match = [](Actor* actor) { return actor->params < 10; },
+    .actionOffset = offsetof(EnGoma, actionFunc),
+    // Not EnGoma_Egg: each game's egg hatches when a Link comes near it there
+    .fightActions = { ACTION(EnGoma_EggFallToGround), ACTION(EnGoma_Hatch), ACTION(EnGoma_Stand), ACTION(EnGoma_ChasePlayer), ACTION(EnGoma_PrepareJump), ACTION(EnGoma_Jump), ACTION(EnGoma_Land), ACTION(EnGoma_Flee), ACTION(EnGoma_Hurt), ACTION(EnGoma_Stunned), ACTION(EnGoma_Die), ACTION(EnGoma_Dead) },
+    .hitReactions = { ACTION(EnGoma_Hurt), ACTION(EnGoma_Stunned) },
+    .deathActions = { ACTION(EnGoma_Die), ACTION(EnGoma_Dead) },
+    .skelAnimes = { offsetof(EnGoma, skelanime) },
+    .fields = { FIELDS(EnGoma, slopePitch, shieldKnockbackVel), FLAGS(Actor, flags, ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE), FIELD(Actor, colorFilterParams), FIELD(Actor, colorFilterTimer), FIELD(Actor, scale) },
+    .defeat = [](Actor* actor) {
+        actor->colChkInfo.health = 0;
+        EnGoma_SetupDie((EnGoma*)actor);
+        Enemy_StartFinishingBlow(gPlayState, actor);
+        return true;
+    },
+};
+
+const StateSyncDef sWallmaster = {
+    .name = "Wallmaster",
+    .actorId = ACTOR_EN_WALLMAS,
+    .size = sizeof(EnWallmas),
+    .actionOffset = offsetof(EnWallmas, actionFunc),
+    // Not waiting to drop: each game's falls on its own Link, and taking Link away is about that Link
+    .fightActions = { ACTION(EnWallmas_WaitToDrop), ACTION(EnWallmas_Drop), ACTION(EnWallmas_TakePlayer), ACTION(EnWallmas_Land), ACTION(EnWallmas_Stand), ACTION(EnWallmas_Walk), ACTION(EnWallmas_JumpToCeiling), ACTION(EnWallmas_ReturnToCeiling), ACTION(EnWallmas_TakeDamage), ACTION(EnWallmas_Cooldown), ACTION(EnWallmas_Stun), ACTION(EnWallmas_Die) },
+    .hitReactions = { ACTION(EnWallmas_TakeDamage), ACTION(EnWallmas_Stun) },
+    .localActions = { ACTION(EnWallmas_WaitToDrop), ACTION(EnWallmas_Drop), ACTION(EnWallmas_TakePlayer) },
+    .deathActions = { ACTION(EnWallmas_Die) },
+    .skelAnimes = { offsetof(EnWallmas, skelAnime) },
+    .fields = { FIELD(EnWallmas, timer), FIELD(EnWallmas, yTarget), FLAGS(Actor, flags, ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE), FIELD(Actor, colorFilterParams), FIELD(Actor, colorFilterTimer), FIELD(Actor, scale) },
+    .defeat = [](Actor* actor) {
+        actor->colChkInfo.health = 0;
+        EnWallmas_SetupDie((EnWallmas*)actor, gPlayState);
+        Enemy_StartFinishingBlow(gPlayState, actor);
+        return true;
+    },
+};
+
 // Which of its stem's hitboxes are on, and which push Link back
 std::vector<SyncField> DekuBabaColliderFields() {
     std::vector<SyncField> fields = { FIELD(EnDekubaba, collider.base.colType),
@@ -2892,6 +3330,20 @@ const std::vector<const StateSyncDef*>& StateSyncDefs() {
     static const std::vector<const StateSyncDef*> defs = {
         &sGohma,
         &sDekuBaba,
+        &sKeese,
+        &sSkulltula,
+        &sDekuScrub,
+        &sTektite,
+        &sOctorok,
+        &sLikeLike,
+        &sMoblin,
+        &sDodongo,
+        &sBabyDodongo,
+        &sBeamos,
+        &sGuay,
+        &sBiri,
+        &sGohmaLarva,
+        &sWallmaster,
         &sKingDodongo,
         &sPhantomGanon,
         &sPhantomGanonHorse,

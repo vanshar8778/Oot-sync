@@ -3,7 +3,7 @@
 This is Ship of Harkinian 9.3.2 with Anchor co-op extended so that players in the same room share:
 
 - **Enemies**: same positions and health. Anyone's hits and kills count for everyone.
-- **Deku Babas**: same state and animation for everyone, so they can be hit on any screen.
+- **Common enemies** (Deku Babas, Keese, Skulltulas, Deku Scrubs, Tektites, Octoroks, Like Likes, Moblins, Dodongos, Baby Dodongos, Beamos, Guays, Biris, Gohma larvae, Wallmasters, plus the fork's Stalfos, Lizalfos, Wolfos, Redeads, Iron Knuckles, Freezards, Baris and Dead Hands): same state and animation for everyone, so they can be hit on any screen. Grabs (Like Like, Wallmaster) stay with the Link they grabbed.
 - **Mini-bosses and bosses**: the fight's state machine is shared. Each player sees the intro and death cutscene in their own game.
 - **Push blocks, pots, bushes and rocks**.
 - **Time of day**: the room owner's clock is everyone's clock. Sun's Song or sleeping at an inn changes it for everyone.
@@ -26,7 +26,7 @@ Room settings (room owner only): **Sync Enemies & Push Blocks** is on by default
 ## Known rough edges
 
 - Players only sync with others in the same version of an area: same age (child or adult) and, now that time is shared, the same time of day.
-- Other common enemies follow the room owner's position but run their own behavior, so their animations can look off on other screens.
+- Other enemies (Poes, Peahats, Armos, Spikes, Torch Slugs and the like) follow the room owner's position but run their own behavior, so their animations can look off on other screens.
 - Hyrule Field's Stalchildren and Leevers are spawned during play, so they're still per-player.
 - Things spawned during play that aren't in a room's spawn list (most projectiles, some summoned enemies) are still per-player.
 - A player who joins a room in the middle of a fight follows the fight already in progress.
