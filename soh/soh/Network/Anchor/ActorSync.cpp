@@ -507,6 +507,7 @@ u8* BossTw_GetBlastState(s32 which);
 void BossGanon_Wait(BossGanon* gdf, PlayState* play);
 void BossGanon_ChargeLightBall(BossGanon* gdf, PlayState* play);
 void BossGanon_PlayTennis(BossGanon* gdf, PlayState* play);
+void BossGanon_SetupWait(BossGanon* gdf, PlayState* play);
 void BossGanon_PoundFloor(BossGanon* gdf, PlayState* play);
 void BossGanon_ChargeBigMagic(BossGanon* gdf, PlayState* play);
 void BossGanon_Block(BossGanon* gdf, PlayState* play);
@@ -3144,8 +3145,7 @@ const StateSyncDef sTwinrova = {
                  { &sTwinrovaSister, [](Actor*) { return TwinrovaSister(TW_SISTER_KOUME); } } },
 };
 
-// Ganondorf. Each game rallies its own light ball with its own Link: a ball that gets back to him on another game
-// knocks him back there, which goes to the room owner like any hit.
+// Ganondorf. His light ball is one for everyone (see Ganondorf's light ball, below).
 const StateSyncDef sGanondorf = {
     .name = "Ganondorf",
     .actorId = ACTOR_BOSS_GANON,
@@ -3190,8 +3190,8 @@ const StateSyncDef sGanondorf = {
 };
 
 // Ganon. Knocked down, he waits for each player to pick up their own Master Sword (each game plays that part by
-// itself, from when the room owner's goes down). He goes after the room owner's Link; which way he faces is each
-// game's own, since that decides whether a hit lands on his tail or his face.
+// itself, from when the room owner's goes down). He goes after the nearest Link, so whoever is behind him can go for
+// his tail.
 const StateSyncDef sGanon = {
     .name = "Ganon",
     .actorId = ACTOR_BOSS_GANON2,
@@ -3216,7 +3216,6 @@ const StateSyncDef sGanon = {
         func_80901020((BossGanon2*)actor, gPlayState);
         return true;
     },
-    .targetsOwnLink = true,
     .debug = [](Actor* actor) {
         BossGanon2* ganon = (BossGanon2*)actor;
         Player* player = GET_PLAYER(gPlayState);
@@ -3402,9 +3401,346 @@ void Reset() {
     sSeenActors.clear();
 }
 
+// MARK: - Ganondorf's light ball
+
+/**
+ * One light ball for everyone. The room owner's game runs it; it goes for the Link nearest to Ganondorf when he throws
+ * it, and for whoever hit it back last when he returns it. Everyone else's ball follows the owner's. A player who hits
+ * it back on their own screen tells the owner (LIGHT_BALL_RETURN), and a ball that reaches a player shocks them in
+ * their own game. Only the owner's ball can hit Ganondorf, which reaches everyone through his own state.
+ */
+static const std::string LIGHT_BALL = "LIGHT_BALL";
+static const std::string LIGHT_BALL_RETURN = "LIGHT_BALL_RETURN";
+
+namespace {
+constexpr uint32_t LIGHT_BALL_TIMEOUT = 15; // Frames without the owner's ball before ours fades out
+constexpr uint32_t RETURN_GRACE = 10;       // Frames our own return stands before the owner has heard about it
+constexpr u8 RETURN_SWORD = 1;
+constexpr u8 RETURN_DESTROYED = 2; // What makes it burst instead (dmgFlags 0x100000)
+constexpr u8 RETURN_BOTTLE = 3;
+
+struct OwnerLightBall {
+    uint32_t frame = 0;
+    Vec3f pos = {};
+    s16 rotX = 0;
+    s16 rotY = 0;
+    f32 speed = 0;
+    s16 state = 0;
+    s16 volleys = 0;
+    s16 timer1 = 0;
+    bool fading = false;
+    uint32_t target = 0;
+};
+
+OwnerLightBall sOwnerBall;
+bool sHaveOwnerBall = false;
+Actor* sMirrorBall = nullptr;   // This game's copy of the owner's ball
+bool sMirrorFollowed = false;   // ...has had the owner's state at least once
+uint32_t sReturnSentFrame = 0;  // When this game's Link hit it back
+bool sShockedHere = false;      // This flight has already shocked this game's Link
+uint32_t sBallTarget = 0;       // Owner: who the ball is going for
+s16 sBallLastState = -1;        // Owner: the ball's state last frame
+} // namespace
+
+bool IsGanonLightBall(Actor* actor) {
+    return actor->id == ACTOR_BOSS_GANON && actor->params >= 0x64 && actor->params < 0xC8;
+}
+
+Actor* FindPuppet(uint32_t clientId) {
+    for (Actor* npc = gPlayState->actorCtx.actorLists[ACTORCAT_NPC].head; npc != nullptr; npc = npc->next) {
+        if (npc->update == DummyPlayer_Update && Anchor::Instance->GetDummyPlayerClientId(npc) == clientId) {
+            return npc;
+        }
+    }
+    return nullptr;
+}
+
+// This game's Link, or the puppet of the player with that client ID
+Actor* LinkOf(uint32_t clientId) {
+    if (clientId == Anchor::Instance->ownClientId) {
+        return &GET_PLAYER(gPlayState)->actor;
+    }
+    return FindPuppet(clientId);
+}
+
+uint32_t NearestLinkTo(Vec3f* pos) {
+    uint32_t nearest = Anchor::Instance->ownClientId;
+    f32 nearestDistSq = Math3D_Vec3fDistSq(pos, &GET_PLAYER(gPlayState)->actor.world.pos);
+    for (auto& [clientId, client] : Anchor::Instance->clients) {
+        Actor* puppet = IsPeer(client) ? FindPuppet(clientId) : nullptr;
+        if (puppet != nullptr && Math3D_Vec3fDistSq(pos, &puppet->world.pos) < nearestDistSq) {
+            nearestDistSq = Math3D_Vec3fDistSq(pos, &puppet->world.pos);
+            nearest = clientId;
+        }
+    }
+    return nearest;
+}
+
+void AimLightBall(BossGanon* ball, Vec3f* at, f32 yOffset) {
+    f32 dx = at->x - ball->actor.world.pos.x;
+    f32 dy = (at->y + yOffset) - ball->actor.world.pos.y;
+    f32 dz = at->z - ball->actor.world.pos.z;
+    ball->actor.world.rot.y = Math_Atan2S(dz, dx);
+    ball->actor.world.rot.x = Math_Atan2S(sqrtf(SQ(dx) + SQ(dz)), dy);
+}
+
+// What the ball does when it reaches Link, minus the shock (that's for the game whose Link it is)
+void EndLightBallAtLink(BossGanon* ball) {
+    BossGanon* gdf = (BossGanon*)ball->actor.parent;
+    ball->unk_1A8 = 1;
+    SoundSource_PlaySfxAtFixedWorldPos(gPlayState, &ball->actor.world.pos, 80, NA_SE_EN_GANON_HIT_THUNDER);
+    if (gdf != nullptr && gdf->actionFunc == BossGanon_PlayTennis) {
+        BossGanon_SetupWait(gdf, gPlayState);
+        gdf->timers[0] = 125;
+    }
+}
+
+void SendLightBall(BossGanon* ball) {
+    nlohmann::json payload;
+    payload["type"] = LIGHT_BALL;
+    payload["room"] = ball->actor.room;
+    payload["pos"] = { ball->actor.world.pos.x, ball->actor.world.pos.y, ball->actor.world.pos.z };
+    payload["rot"] = { ball->actor.world.rot.x, ball->actor.world.rot.y };
+    payload["speed"] = ball->actor.speedXZ;
+    payload["state"] = ball->unk_1C2;
+    payload["volleys"] = ball->unk_1A4;
+    payload["timer1"] = ball->timers[1];
+    payload["fading"] = ball->unk_1A8 != 0;
+    payload["target"] = sBallTarget;
+    SendToPeers(payload);
+}
+
+// The room owner's ball, after its own update
+void LightBallOwnerPostUpdate(BossGanon* ball) {
+    BossGanon* gdf = (BossGanon*)ball->actor.parent;
+    uint32_t self = Anchor::Instance->ownClientId;
+    if (ball->unk_1A8 == 0 && gdf != nullptr) {
+        bool thrown = ball->unk_1A2 == 1;
+        bool volleyed = sBallLastState == 2 && ball->unk_1C2 == 0;
+        if (thrown) {
+            sBallTarget = NearestLinkTo(&gdf->actor.world.pos);
+        } else if (sBallLastState == 0 && (ball->unk_1C2 == 1 || ball->unk_1C2 == 3)) {
+            sBallTarget = self; // This game's Link hit it back
+        }
+        Actor* target = LinkOf(sBallTarget);
+        if (target == nullptr) {
+            sBallTarget = self;
+            target = LinkOf(self);
+        }
+        if ((thrown || volleyed) && sBallTarget != self) {
+            AimLightBall(ball, &target->world.pos, thrown ? 30.0f : 40.0f);
+        }
+        if (ball->unk_1C2 == 0 && sBallTarget != self) {
+            Vec3f at = target->world.pos;
+            at.y += 40.0f;
+            if (Math_Vec3f_DistXYZ(&ball->actor.world.pos, &at) <= 25.0f) {
+                EndLightBallAtLink(ball);
+            }
+        }
+    }
+    sBallLastState = ball->unk_1C2;
+    SendLightBall(ball);
+}
+
+void SendLightBallReturn(u8 kind, bool spin) {
+    nlohmann::json payload;
+    payload["type"] = LIGHT_BALL_RETURN;
+    payload["kind"] = kind;
+    payload["spin"] = spin;
+    SendToPeers(payload);
+}
+
+// Everyone else's ball: the owner's position and state, this game's Link hitting it back or being shocked by it
+void LightBallFollowerPreUpdate(BossGanon* ball, bool* should) {
+    if (ball->unk_1A8 != 0) {
+        return; // Fading out by itself: only effects
+    }
+    for (Actor* other = gPlayState->actorCtx.actorLists[ACTORCAT_BOSS].head; other != nullptr; other = other->next) {
+        if (other != &ball->actor && IsGanonLightBall(other) && other->update != nullptr &&
+            ((BossGanon*)other)->unk_1A8 == 0 && other == sMirrorBall) {
+            Actor_Kill(&ball->actor); // One copy is enough
+            *should = false;
+            return;
+        }
+    }
+    if (sMirrorBall != &ball->actor) {
+        sMirrorBall = &ball->actor;
+        sMirrorFollowed = false;
+        sShockedHere = false;
+    }
+    *should = false;
+    bool fresh = sHaveOwnerBall && sFrame - sOwnerBall.frame <= LIGHT_BALL_TIMEOUT;
+    if (!fresh) {
+        if (sMirrorFollowed) {
+            ball->unk_1A8 = 1; // The owner's is gone
+        }
+        return; // Not thrown on the owner's game yet
+    }
+
+    uint32_t self = Anchor::Instance->ownClientId;
+    bool returning = sReturnSentFrame != 0 && sFrame - sReturnSentFrame < RETURN_GRACE && sOwnerBall.state == 0;
+    if (!returning) {
+        ball->actor.world.pos = sOwnerBall.pos;
+        ball->actor.world.rot.x = sOwnerBall.rotX;
+        ball->actor.world.rot.y = sOwnerBall.rotY;
+        ball->actor.speedXZ = sOwnerBall.speed;
+        ball->unk_1C2 = sOwnerBall.state;
+        ball->unk_1A4 = sOwnerBall.volleys;
+        ball->timers[1] = sOwnerBall.timer1;
+        sMirrorFollowed = true;
+        if (sOwnerBall.state != 0) {
+            sShockedHere = false;
+            sReturnSentFrame = 0;
+        }
+        if (sOwnerBall.fading) {
+            ball->unk_1A8 = 1;
+            return;
+        }
+    }
+
+    ball->unk_1A2++;
+    Actor_UpdateVelocityXYZ(&ball->actor);
+    Actor_UpdatePos(&ball->actor);
+    Actor_SetScale(&ball->actor, (ball->unk_1A2 % 2) != 0 ? 6.0f : 5.25f);
+    ball->actor.shape.rot.z += (s16)(Rand_ZeroOne() * 20000.0f) + 0x4000;
+    Audio_PlayActorSound2(&ball->actor, NA_SE_EN_GANON_FIRE - SFX_FLAG);
+    if (ball->timers[1] != 0) {
+        ball->timers[1]--;
+    }
+
+    Player* player = GET_PLAYER(gPlayState);
+    BossGanon* gdf = (BossGanon*)ball->actor.parent;
+    if (ball->unk_1C2 == 0 && !returning && gdf != nullptr) {
+        Vec3f linkAt = player->actor.world.pos;
+        linkAt.y += 40.0f;
+        f32 linkDist = Math_Vec3f_DistXYZ(&ball->actor.world.pos, &linkAt);
+        bool bottle = (player->stateFlags1 & PLAYER_STATE1_SWINGING_BOTTLE) &&
+                      ABS((s16)(player->actor.shape.rot.y -
+                                Math_Vec3f_Yaw(&player->actor.world.pos, &gdf->actor.world.pos))) < 0x2000 &&
+                      linkDist <= 25.0f;
+        if ((ball->collider.base.acFlags & AC_HIT) || bottle) {
+            ball->collider.base.acFlags &= ~AC_HIT;
+            ColliderInfo* hitBy = ball->collider.info.acHitInfo;
+            u8 kind = bottle ? RETURN_BOTTLE
+                             : (hitBy != nullptr && (hitBy->toucher.dmgFlags & 0x100000)) ? RETURN_DESTROYED
+                                                                                         : RETURN_SWORD;
+            SendLightBallReturn(kind, player->meleeWeaponAnimation >= 0x18);
+            sReturnSentFrame = sFrame;
+            if (kind != RETURN_DESTROYED) {
+                // Off back toward him until the owner's state catches up
+                AimLightBall(ball, &gdf->unk_1FC, 0.0f);
+                ball->unk_1C2 = 1;
+                ball->timers[1] = 2;
+                Audio_PlaySfxGeneral(NA_SE_IT_SWORD_REFLECT_MG, &player->actor.projectedPos, 4,
+                                     &gSfxDefaultFreqAndVolScale, &gSfxDefaultFreqAndVolScale, &gSfxDefaultReverb);
+            }
+        } else if (sOwnerBall.target == self && linkDist <= 25.0f && !sShockedHere) {
+            sShockedHere = true;
+            Actor_SetPlayerKnockbackLarge(gPlayState, &ball->actor, 3.0f, ball->actor.world.rot.y, 0.0f, 0x30);
+            SoundSource_PlaySfxAtFixedWorldPos(gPlayState, &ball->actor.world.pos, 40, NA_SE_EN_GANON_HIT_THUNDER);
+        }
+    }
+
+    Collider_UpdateCylinder(&ball->actor, &ball->collider);
+    if (ball->timers[1] == 0) {
+        CollisionCheck_SetAC(gPlayState, &gPlayState->colChkCtx, &ball->collider.base);
+    }
+}
+
+void HandlePacket_LightBall(nlohmann::json& payload) {
+    if (!IsForThisScene(payload) || !payload.contains("clientId")) {
+        return;
+    }
+    s8 room = payload["room"].get<s8>();
+    if (payload["clientId"].get<uint32_t>() != RoomOwner(room) || OwnsRoom(room)) {
+        return;
+    }
+    sOwnerBall.frame = sFrame;
+    sOwnerBall.pos = { payload["pos"][0].get<f32>(), payload["pos"][1].get<f32>(), payload["pos"][2].get<f32>() };
+    sOwnerBall.rotX = payload["rot"][0].get<s16>();
+    sOwnerBall.rotY = payload["rot"][1].get<s16>();
+    sOwnerBall.speed = payload["speed"].get<f32>();
+    sOwnerBall.state = payload["state"].get<s16>();
+    sOwnerBall.volleys = payload["volleys"].get<s16>();
+    sOwnerBall.timer1 = payload["timer1"].get<s16>();
+    sOwnerBall.fading = payload["fading"].get<bool>();
+    sOwnerBall.target = payload["target"].get<uint32_t>();
+    sHaveOwnerBall = true;
+
+    // Thrown on the owner's game but not on ours (we came in late, or ours already faded)
+    if (sOwnerBall.fading) {
+        return;
+    }
+    for (Actor* actor = gPlayState->actorCtx.actorLists[ACTORCAT_BOSS].head; actor != nullptr; actor = actor->next) {
+        if (IsGanonLightBall(actor) && actor->update != nullptr && ((BossGanon*)actor)->unk_1A8 == 0) {
+            return;
+        }
+    }
+    for (Actor* actor = gPlayState->actorCtx.actorLists[ACTORCAT_BOSS].head; actor != nullptr; actor = actor->next) {
+        if (actor->id == ACTOR_BOSS_GANON && actor->params < 0x64 && actor->params != 1 && actor->update != nullptr) {
+            Actor_SpawnAsChild(&gPlayState->actorCtx, actor, gPlayState, ACTOR_BOSS_GANON, sOwnerBall.pos.x,
+                               sOwnerBall.pos.y, sOwnerBall.pos.z, 0, 0, 0, 0x64);
+            return;
+        }
+    }
+}
+
+// Someone else hit the room owner's ball back on their screen: what the ball does when this game's Link does it
+void HandlePacket_LightBallReturn(nlohmann::json& payload) {
+    if (!IsForThisScene(payload) || !payload.contains("clientId")) {
+        return;
+    }
+    BossGanon* ball = nullptr;
+    for (Actor* actor = gPlayState->actorCtx.actorLists[ACTORCAT_BOSS].head; actor != nullptr; actor = actor->next) {
+        if (IsGanonLightBall(actor) && actor->update != nullptr && ((BossGanon*)actor)->unk_1A8 == 0) {
+            ball = (BossGanon*)actor;
+        }
+    }
+    if (ball == nullptr || ball->unk_1C2 != 0 || !OwnsRoom(ball->actor.room) || ball->actor.parent == nullptr) {
+        return;
+    }
+    BossGanon* gdf = (BossGanon*)ball->actor.parent;
+    uint32_t sender = payload["clientId"].get<uint32_t>();
+    u8 kind = payload.value("kind", RETURN_SWORD);
+    if (kind == RETURN_DESTROYED) {
+        ball->unk_1A8 = 1;
+        if (gdf->actionFunc == BossGanon_PlayTennis) {
+            BossGanon_SetupWait(gdf, gPlayState);
+        }
+        return;
+    }
+    AimLightBall(ball, &gdf->unk_1FC, 0.0f);
+    ball->unk_1A4++;
+    ball->timers[1] = 2;
+    Audio_PlayActorSound2(&ball->actor, NA_SE_IT_SWORD_REFLECT_MG);
+    if (kind == RETURN_BOTTLE) {
+        ball->unk_1C2 = Rand_ZeroOne() < 0.9f ? 1 : 3;
+    } else {
+        Actor* returner = FindPuppet(sender);
+        f32 distSq = returner != nullptr ? Math3D_Vec3fDistSq(&gdf->actor.world.pos, &returner->world.pos) : 0.0f;
+        // From 250 units away it takes at least 3 volleys
+        if (distSq > 62500.0f && ball->unk_1A4 < 3) {
+            ball->unk_1C2 = 1;
+        } else {
+            ball->unk_1C2 = Rand_ZeroOne() < 0.7f ? 1 : 3;
+        }
+        if (payload.value("spin", false)) {
+            ball->actor.speedXZ = 20.0f;
+        }
+    }
+    sBallTarget = sender;
+    sBallLastState = ball->unk_1C2;
+}
+
 void CheckNewActor(Actor* actor, Key key);
 
 void OnShouldActorUpdate(Actor* actor, bool* should) {
+    if (IsGanonLightBall(actor)) {
+        if (IsEnabled() && HasPeers() && !OwnsRoom(actor->room)) {
+            LightBallFollowerPreUpdate((BossGanon*)actor, should);
+        }
+        return;
+    }
     const StateSyncDef* def = FindDef(actor);
     bool isEnemy = def == nullptr && IsSyncedEnemy(actor);
     if ((!isEnemy && def == nullptr && actor->id != ACTOR_OBJ_OSHIHIKI && !IsBreakable(actor)) || !IsEnabled()) {
@@ -3440,6 +3776,12 @@ void OnShouldActorUpdate(Actor* actor, bool* should) {
 }
 
 void OnActorUpdate(Actor* actor) {
+    if (IsGanonLightBall(actor)) {
+        if (IsEnabled() && HasPeers() && OwnsRoom(actor->room)) {
+            LightBallOwnerPostUpdate((BossGanon*)actor);
+        }
+        return;
+    }
     if (IsBreakable(actor)) {
         if (IsEnabled() && HasPeers()) {
             BreakablePostUpdate(actor);
@@ -3518,6 +3860,9 @@ void OnActorInit(Actor* actor) {
 }
 
 void OnActorDestroy(Actor* actor) {
+    if (sMirrorBall == actor) {
+        sMirrorBall = nullptr;
+    }
     if (sDebugBusy == actor) {
         sDebugBusy = nullptr;
     }

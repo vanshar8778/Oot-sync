@@ -4,6 +4,7 @@ This is Ship of Harkinian 9.3.2 with Anchor co-op extended so that players in th
 
 - **Enemies**: same positions and health. Anyone's hits and kills count for everyone.
 - **Common enemies** (Deku Babas, Keese, Skulltulas, Deku Scrubs, Tektites, Octoroks, Like Likes, Moblins, Dodongos, Baby Dodongos, Beamos, Guays, Biris, Gohma larvae, Wallmasters, plus the fork's Stalfos, Lizalfos, Wolfos, Redeads, Iron Knuckles, Freezards, Baris and Dead Hands): same state and animation for everyone, so they can be hit on any screen. Grabs (Like Like, Wallmaster) stay with the Link they grabbed.
+- **Ganondorf's light ball**: one ball for everyone. He throws it at the nearest Link and returns it to whoever hit it back last; anyone can hit it back, and it can only stun him once. **Ganon** goes after the nearest Link.
 - **Mini-bosses and bosses**: the fight's state machine is shared. Each player sees the intro and death cutscene in their own game.
 - **Push blocks, pots, bushes and rocks**.
 - **Time of day**: the room owner's clock is everyone's clock. Sun's Song or sleeping at an inn changes it for everyone.
