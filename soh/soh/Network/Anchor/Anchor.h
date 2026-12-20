@@ -214,6 +214,7 @@ class Anchor : public Network {
     inline static const std::string ACTOR_STATE = "ACTOR_STATE";
     inline static const std::string ACTOR_HEALTH = "ACTOR_HEALTH";
     inline static const std::string ACTOR_KILL = "ACTOR_KILL";
+    inline static const std::string ACTOR_SPAWN = "ACTOR_SPAWN";
     inline static const std::string BLOCK_PUSH = "BLOCK_PUSH";
     inline static const std::string SYNC_TIME = "SYNC_TIME";
     inline static const std::string LIGHT_BALL = "LIGHT_BALL";

@@ -34,6 +34,18 @@ extern "C" {
 #include "src/overlays/actors/ovl_En_Vali/z_en_vali.h"
 #include "src/overlays/actors/ovl_En_Wf/z_en_wf.h"
 #include "src/overlays/actors/ovl_En_Dekubaba/z_en_dekubaba.h"
+#include "src/overlays/actors/ovl_En_Reeba/z_en_reeba.h"
+#include "src/overlays/actors/ovl_En_Skb/z_en_skb.h"
+#include "src/overlays/actors/ovl_En_Am/z_en_am.h"
+#include "src/overlays/actors/ovl_En_Anubice/z_en_anubice.h"
+#include "src/overlays/actors/ovl_En_Bb/z_en_bb.h"
+#include "src/overlays/actors/ovl_En_Bw/z_en_bw.h"
+#include "src/overlays/actors/ovl_En_Karebaba/z_en_karebaba.h"
+#include "src/overlays/actors/ovl_En_Poh/z_en_poh.h"
+#include "src/overlays/actors/ovl_En_Sb/z_en_sb.h"
+#include "src/overlays/actors/ovl_En_Peehat/z_en_peehat.h"
+#include "src/overlays/actors/ovl_En_Weiyer/z_en_weiyer.h"
+#include "src/overlays/actors/ovl_En_GeldB/z_en_geldb.h"
 #include "src/overlays/actors/ovl_En_Firefly/z_en_firefly.h"
 #define this enSt // The header names a parameter this
 #include "src/overlays/actors/ovl_En_St/z_en_st.h"
@@ -411,6 +423,138 @@ void EnWallmas_TakePlayer(EnWallmas* actor, PlayState* play);
 void EnWallmas_WaitToDrop(EnWallmas* actor, PlayState* play);
 void EnWallmas_Walk(EnWallmas* actor, PlayState* play);
 void EnWallmas_SetupDie(EnWallmas* wallmaster, PlayState* play);
+void EnReeba_Damaged(EnReeba* actor, PlayState* play);
+void EnReeba_Die(EnReeba* actor, PlayState* play);
+void EnReeba_Move(EnReeba* actor, PlayState* play);
+void EnReeba_MoveBig(EnReeba* actor, PlayState* play);
+void EnReeba_Recoiled(EnReeba* actor, PlayState* play);
+void EnReeba_SetupDamaged(EnReeba* actor, PlayState* play);
+void EnReeba_SetupDie(EnReeba* actor, PlayState* play);
+void EnReeba_SetupMoveBig(EnReeba* actor, PlayState* play);
+void EnReeba_SetupSink(EnReeba* actor, PlayState* play);
+void EnReeba_SetupStunned(EnReeba* actor, PlayState* play);
+void EnReeba_SetupSurface(EnReeba* actor, PlayState* play);
+void EnReeba_Sink(EnReeba* actor, PlayState* play);
+void EnReeba_StunDie(EnReeba* actor, PlayState* play);
+void EnReeba_StunRecover(EnReeba* actor, PlayState* play);
+void EnReeba_Stunned(EnReeba* actor, PlayState* play);
+void EnReeba_Surface(EnReeba* actor, PlayState* play);
+void EnSkb_Advance(EnSkb* actor, PlayState* play);
+void EnSkb_SetupAttack(EnSkb* actor, PlayState* play);
+void func_80AFCE5C(EnSkb* actor, PlayState* play);
+void func_80AFCFF0(EnSkb* actor, PlayState* play);
+void func_80AFD508(EnSkb* actor, PlayState* play);
+void func_80AFD59C(EnSkb* actor, PlayState* play);
+void func_80AFD6CC(EnSkb* actor, PlayState* play);
+void func_80AFD880(EnSkb* actor, PlayState* play);
+void func_80AFD7B4(EnSkb* actor, PlayState* play);
+void EnAm_Cooldown(EnAm* actor, PlayState* play);
+void EnAm_Lunge(EnAm* actor, PlayState* play);
+void EnAm_MoveToHome(EnAm* actor, PlayState* play);
+void EnAm_RecoilFromDamage(EnAm* actor, PlayState* play);
+void EnAm_Ricochet(EnAm* actor, PlayState* play);
+void EnAm_RotateToHome(EnAm* actor, PlayState* play);
+void EnAm_RotateToInit(EnAm* actor, PlayState* play);
+void EnAm_Stunned(EnAm* actor, PlayState* play);
+void EnAm_SetupRecoilFromDamage(EnAm* armos, PlayState* play);
+void EnAnubice_Die(EnAnubice* actor, PlayState* play);
+void EnAnubice_GoToHome(EnAnubice* actor, PlayState* play);
+void EnAnubice_Idle(EnAnubice* actor, PlayState* play);
+void EnAnubice_SetupDie(EnAnubice* actor, PlayState* play);
+void EnAnubice_SetupShootFireball(EnAnubice* actor, PlayState* play);
+void EnAnubice_ShootFireball(EnAnubice* actor, PlayState* play);
+void EnBb_Blue(EnBb* actor, PlayState* play);
+void EnBb_Damage(EnBb* actor, PlayState* play);
+void EnBb_Death(EnBb* actor, PlayState* play);
+void EnBb_Down(EnBb* actor, PlayState* play);
+void EnBb_Green(EnBb* actor, PlayState* play);
+void EnBb_Red(EnBb* actor, PlayState* play);
+void EnBb_Stunned(EnBb* actor, PlayState* play);
+void EnBb_White(EnBb* actor, PlayState* play);
+void EnBb_KillFlameTrail(EnBb* bubble);
+void EnBb_SetupDeath(EnBb* bubble, PlayState* play);
+void func_809CE884(EnBw* actor, PlayState* play);
+void func_809CEA24(EnBw* actor, PlayState* play);
+void func_809CF7AC(EnBw* actor, PlayState* play);
+void func_809CF984(EnBw* actor, PlayState* play);
+void func_809CFC4C(EnBw* actor, PlayState* play);
+void func_809CFF98(EnBw* actor, PlayState* play);
+void func_809D014C(EnBw* actor, PlayState* play);
+void func_809D0268(EnBw* actor, PlayState* play);
+void func_809D0424(EnBw* actor, PlayState* play);
+void func_809D00F4(EnBw* slug);
+void EnKarebaba_Awaken(EnKarebaba* actor, PlayState* play);
+void EnKarebaba_Dead(EnKarebaba* actor, PlayState* play);
+void EnKarebaba_DeadItemDrop(EnKarebaba* actor, PlayState* play);
+void EnKarebaba_Dying(EnKarebaba* actor, PlayState* play);
+void EnKarebaba_Retract(EnKarebaba* actor, PlayState* play);
+void EnKarebaba_Spin(EnKarebaba* actor, PlayState* play);
+void EnKarebaba_Upright(EnKarebaba* actor, PlayState* play);
+void EnKarebaba_SetupDying(EnKarebaba* baba);
+void EnPoh_Appear(EnPoh* actor, PlayState* play);
+void EnPoh_Attack(EnPoh* actor, PlayState* play);
+void EnPoh_Death(EnPoh* actor, PlayState* play);
+void EnPoh_Disappear(EnPoh* actor, PlayState* play);
+void EnPoh_Idle(EnPoh* actor, PlayState* play);
+void EnPoh_TalkComposer(EnPoh* actor, PlayState* play);
+void EnPoh_TalkRegular(EnPoh* actor, PlayState* play);
+void func_80ADEAC4(EnPoh* actor, PlayState* play);
+void func_80ADEC9C(EnPoh* actor, PlayState* play);
+void func_80ADEECC(EnPoh* actor, PlayState* play);
+void func_80ADF15C(EnPoh* actor, PlayState* play);
+void func_80ADF574(EnPoh* actor, PlayState* play);
+void func_80ADF5E0(EnPoh* actor, PlayState* play);
+void func_80ADF894(EnPoh* actor, PlayState* play);
+void func_80ADFE28(EnPoh* actor, PlayState* play);
+void func_80ADFE80(EnPoh* actor, PlayState* play);
+void func_80AE009C(EnPoh* actor, PlayState* play);
+void func_80ADE48C(EnPoh* poe);
+void EnSb_Bounce(EnSb* actor, PlayState* play);
+void EnSb_Cooldown(EnSb* actor, PlayState* play);
+void EnSb_Lunge(EnSb* actor, PlayState* play);
+void EnSb_Open(EnSb* actor, PlayState* play);
+void EnSb_TurnAround(EnSb* actor, PlayState* play);
+void EnSb_WaitOpen(EnSb* actor, PlayState* play);
+void EnPeehat_Adult_StateDie(EnPeehat* actor, PlayState* play);
+void EnPeehat_Flying_StateFly(EnPeehat* actor, PlayState* play);
+void EnPeehat_Flying_StateLanding(EnPeehat* actor, PlayState* play);
+void EnPeehat_Flying_StateRise(EnPeehat* actor, PlayState* play);
+void EnPeehat_Ground_StateHover(EnPeehat* actor, PlayState* play);
+void EnPeehat_Ground_StateLanding(EnPeehat* actor, PlayState* play);
+void EnPeehat_Ground_StateReturnHome(EnPeehat* actor, PlayState* play);
+void EnPeehat_Ground_StateRise(EnPeehat* actor, PlayState* play);
+void EnPeehat_Ground_StateSeekPlayer(EnPeehat* actor, PlayState* play);
+void EnPeehat_StateAttackRecoil(EnPeehat* actor, PlayState* play);
+void EnPeehat_StateBoomerangStunned(EnPeehat* actor, PlayState* play);
+void EnPeehat_StateExplode(EnPeehat* actor, PlayState* play);
+void EnPeehat_Adult_SetStateDie(EnPeehat* peahat);
+void EnWeiyer_Attack(EnWeiyer* actor, PlayState* play);
+void EnWeiyer_Dead(EnWeiyer* actor, PlayState* play);
+void EnWeiyer_Die(EnWeiyer* actor, PlayState* play);
+void EnWeiyer_FreeSwim(EnWeiyer* actor, PlayState* play);
+void EnWeiyer_Hurt(EnWeiyer* actor, PlayState* play);
+void EnWeiyer_OutOfWater(EnWeiyer* actor, PlayState* play);
+void EnWeiyer_StuckOnFloor(EnWeiyer* actor, PlayState* play);
+void EnWeiyer_Stunned(EnWeiyer* actor, PlayState* play);
+void EnWeiyer_TurnAround(EnWeiyer* actor, PlayState* play);
+void EnWeiyer_SetupDie(EnWeiyer* stinger);
+void EnGeldB_Advance(EnGeldB* actor, PlayState* play);
+void EnGeldB_Block(EnGeldB* actor, PlayState* play);
+void EnGeldB_Circle(EnGeldB* actor, PlayState* play);
+void EnGeldB_Damaged(EnGeldB* actor, PlayState* play);
+void EnGeldB_Defeated(EnGeldB* actor, PlayState* play);
+void EnGeldB_Flee(EnGeldB* actor, PlayState* play);
+void EnGeldB_Jump(EnGeldB* actor, PlayState* play);
+void EnGeldB_Pivot(EnGeldB* actor, PlayState* play);
+void EnGeldB_Ready(EnGeldB* actor, PlayState* play);
+void EnGeldB_RollBack(EnGeldB* actor, PlayState* play);
+void EnGeldB_RollForward(EnGeldB* actor, PlayState* play);
+void EnGeldB_Sidestep(EnGeldB* actor, PlayState* play);
+void EnGeldB_Slash(EnGeldB* actor, PlayState* play);
+void EnGeldB_SpinAttack(EnGeldB* actor, PlayState* play);
+void EnGeldB_SpinDodge(EnGeldB* actor, PlayState* play);
+void EnGeldB_Stunned(EnGeldB* actor, PlayState* play);
+void EnGeldB_SetupDefeated(EnGeldB* gerudo);
 void EnDekubaba_Grow(EnDekubaba* baba, PlayState* play);
 void EnDekubaba_Retract(EnDekubaba* baba, PlayState* play);
 void EnDekubaba_DecideLunge(EnDekubaba* baba, PlayState* play);
@@ -558,6 +702,7 @@ namespace AnchorActorSync {
 static const std::string ACTOR_STATE = "ACTOR_STATE";
 static const std::string ACTOR_HEALTH = "ACTOR_HEALTH";
 static const std::string ACTOR_KILL = "ACTOR_KILL";
+static const std::string ACTOR_SPAWN = "ACTOR_SPAWN";
 static const std::string BLOCK_PUSH = "BLOCK_PUSH";
 static const std::string BLOCK_POS = "BLOCK_POS";
 static const std::string BOSS_STATE = "BOSS_STATE";
@@ -626,6 +771,8 @@ std::unordered_map<Actor*, Key> sDerivedKeys;
 std::unordered_set<Actor*> sSeenActors; // Updated with their key at least once (see CheckNewActor)
 
 bool HasStateSyncDef(Actor* actor);
+bool IsSpawnable(s16 actorId);
+void OwnSpawn(Actor* actor);
 
 Key MakeKey(s16 actorId, s8 room, s16 index) {
     return ((Key)(u16)actorId << 24) | ((Key)(u8)room << 16) | (u16)index;
@@ -671,6 +818,10 @@ const DerivedKeyRule sDerivedKeyRules[] = {
 void DeriveKey(Actor* actor) {
     if (actor->room < 0 || actor->parent == nullptr || sDerivedKeys.contains(actor) ||
         GetActorListIndex(actor) >= 0) {
+        return;
+    }
+    if (actor->parent->id == ACTOR_EN_ENCOUNT1 && IsSpawnable(actor->id)) {
+        OwnSpawn(actor);
         return;
     }
     for (const DerivedKeyRule& rule : sDerivedKeyRules) {
@@ -788,6 +939,116 @@ Actor* FindActor(Key key) {
     return nullptr;
 }
 
+// MARK: - Spawned enemies
+
+// Enemies a spawner makes during play (Stalchildren, Leevers, Tektites and Wolfos in the fields) aren't in any spawn
+// list. Each game's spawners still run around its own Link; whoever spawned one runs it, and everyone else gets a copy.
+// Their keys stay under 2^53 so they survive the relay server's JSON.
+constexpr Key SPAWNED_BIT = 1ull << 52;
+std::unordered_map<Key, uint32_t> sSpawnOwner;
+uint16_t sSpawnSeq = 0;
+
+bool IsSpawnedKey(Key key) {
+    return (key & SPAWNED_BIT) != 0;
+}
+
+// Who runs it: whoever spawned it, or for everything else the room owner
+uint32_t KeyOwner(Key key) {
+    if (IsSpawnedKey(key)) {
+        auto it = sSpawnOwner.find(key);
+        return it != sSpawnOwner.end() ? it->second : Anchor::Instance->ownClientId;
+    }
+    return RoomOwner(KeyRoom(key));
+}
+
+bool OwnsKey(Key key) {
+    return KeyOwner(key) == Anchor::Instance->ownClientId;
+}
+
+bool OwnsActor(Actor* actor, Key key) {
+    return IsSpawnedKey(key) ? OwnsKey(key) : OwnsRoom(actor->room);
+}
+
+bool IsSpawnable(s16 actorId) {
+    switch (actorId) {
+        case ACTOR_EN_SKB:
+        case ACTOR_EN_REEBA:
+        case ACTOR_EN_TITE:
+        case ACTOR_EN_WF:
+            return true;
+        default:
+            return false;
+    }
+}
+
+void SendSpawn(Actor* actor, Key key) {
+    nlohmann::json payload;
+    payload["type"] = ACTOR_SPAWN;
+    payload["key"] = key;
+    payload["id"] = actor->id;
+    payload["params"] = actor->params;
+    payload["room"] = actor->room;
+    payload["pos"] = { actor->world.pos.x, actor->world.pos.y, actor->world.pos.z };
+    payload["rot"] = { actor->world.rot.x, actor->world.rot.y, actor->world.rot.z };
+    SendToPeers(payload);
+}
+
+// One this game's spawner just made
+void OwnSpawn(Actor* actor) {
+    uint32_t self = Anchor::Instance->ownClientId;
+    Key key = SPAWNED_BIT | ((Key)(self & 0xFFF) << 40) | MakeKey(actor->id, actor->room, sSpawnSeq++ & 0x7FFF);
+    sDerivedKeys[actor] = key;
+    sSpawnOwner[key] = self;
+    if (HasPeers()) {
+        SendSpawn(actor, key);
+    }
+}
+
+// Now and then, for anyone who came in later
+void ResendSpawns() {
+    uint32_t self = Anchor::Instance->ownClientId;
+    for (auto& [actor, key] : sDerivedKeys) {
+        if (IsSpawnedKey(key) && KeyOwner(key) == self && actor->update != nullptr && !sDead.contains(key)) {
+            SendSpawn(actor, key);
+        }
+    }
+}
+
+// Copies whose spawner left the scene or the game go with them
+void DropOrphanSpawns() {
+    uint32_t self = Anchor::Instance->ownClientId;
+    for (auto& [actor, key] : sDerivedKeys) {
+        if (!IsSpawnedKey(key) || actor->update == nullptr) {
+            continue;
+        }
+        uint32_t owner = KeyOwner(key);
+        if (owner == self) {
+            continue;
+        }
+        auto client = Anchor::Instance->clients.find(owner);
+        if (client == Anchor::Instance->clients.end() || !IsPeer(client->second)) {
+            Actor_Kill(actor);
+        }
+    }
+}
+
+// The one that spawned it is gone without being defeated (wandered off, burrowed away)
+void OnSpawnedDestroy(Actor* actor) {
+    auto derived = sDerivedKeys.find(actor);
+    if (derived == sDerivedKeys.end() || !IsSpawnedKey(derived->second)) {
+        return;
+    }
+    Key key = derived->second;
+    if (OwnsKey(key) && IsEnabled() && !sDead.contains(key) && HasPeers()) {
+        nlohmann::json payload;
+        payload["type"] = ACTOR_KILL;
+        payload["actors"] = nlohmann::json::array({ key });
+        payload["effect"] = false;
+        SendToPeers(payload);
+    }
+    sSpawnOwner.erase(key);
+}
+
 void CheckScene() {
     if (gPlayState->sceneNum != sScene) {
         Reset();
@@ -886,7 +1147,7 @@ void FollowRoomOwnerOffscreen() {
         Key key;
         if (actor->update == nullptr ||
             (actor->flags & (ACTOR_FLAG_UPDATE_CULLING_DISABLED | ACTOR_FLAG_INSIDE_CULLING_VOLUME)) ||
-            !IsSyncedEnemy(actor) || !GetKey(actor, &key) || sDead.contains(key) || OwnsRoom(actor->room)) {
+            !IsSyncedEnemy(actor) || !GetKey(actor, &key) || sDead.contains(key) || OwnsActor(actor, key)) {
             continue;
         }
         FollowRoomOwner(actor, key);
@@ -929,7 +1190,7 @@ void EnemyPreUpdate(Actor* actor, Key key, bool* should) {
         return;
     }
     TargetNearestLink(actor);
-    if (!OwnsRoom(actor->room)) {
+    if (!OwnsActor(actor, key)) {
         FollowRoomOwner(actor, key);
     }
 }
@@ -938,7 +1199,7 @@ void EnemyPostUpdate(Actor* actor, Key key) {
     if (actor->update == nullptr) {
         return;
     }
-    bool ownsRoom = OwnsRoom(actor->room);
+    bool ownsRoom = OwnsActor(actor, key);
     if (!ownsRoom) {
         FollowRoomOwner(actor, key);
     }
@@ -970,7 +1231,7 @@ void SendEnemyStates() {
     for (Actor* actor = gPlayState->actorCtx.actorLists[ACTORCAT_ENEMY].head; actor != nullptr; actor = actor->next) {
         Key key;
         if (actor->update == nullptr || !IsSyncedEnemy(actor) || !GetKey(actor, &key) || sDead.contains(key) ||
-            !OwnsRoom(actor->room)) {
+            !OwnsActor(actor, key)) {
             continue;
         }
 
@@ -1813,7 +2074,7 @@ void CheckSynced(Key key, Synced& synced) {
             synced.defeated = true;
             SendSyncedPacket(BOSS_DEFEATED, key, nlohmann::json::object());
         }
-    } else if (!OwnsRoom(leader->room) && IsFighting(leader, def) && WasHit(synced)) {
+    } else if (!OwnsActor(leader, key) && IsFighting(leader, def) && WasHit(synced)) {
         // This player hit it: the room owner takes it from here
         nlohmann::json payload;
         payload["hit"] = ++synced.hitSeq;
@@ -1837,7 +2098,7 @@ bool RoomHasPeer(s8 room) {
 // The room owner's state for one fight, added to the frame's BOSS_STATE (one packet for all of them)
 void AddSyncedState(Key key, Synced& synced, nlohmann::json& states) {
     Actor* leader = Leader(synced);
-    if (leader == nullptr || !OwnsRoom(leader->room) || !RoomHasPeer(leader->room) ||
+    if (leader == nullptr || !OwnsActor(leader, key) || !RoomHasPeer(leader->room) ||
         !IsFighting(leader, *synced.def) || IsDefeated(leader, *synced.def) ||
         sFrame % synced.def->sendEvery != 0) {
         return;
@@ -2708,6 +2969,237 @@ const StateSyncDef sWallmaster = {
     },
 };
 
+const StateSyncDef sLeever = {
+    .name = "Leever",
+    .actorId = ACTOR_EN_REEBA,
+    .size = sizeof(EnReeba),
+    .actionOffset = offsetof(EnReeba, actionfunc),
+    // The whole life of one: it surfaces, chases and sinks back in
+    .fightActions = { ACTION(EnReeba_SetupSurface), ACTION(EnReeba_Surface), ACTION(EnReeba_Move), ACTION(EnReeba_SetupMoveBig), ACTION(EnReeba_MoveBig), ACTION(EnReeba_Recoiled), ACTION(EnReeba_SetupSink), ACTION(EnReeba_Sink), ACTION(EnReeba_SetupDamaged), ACTION(EnReeba_Damaged), ACTION(EnReeba_SetupStunned), ACTION(EnReeba_Stunned), ACTION(EnReeba_StunRecover), ACTION(EnReeba_StunDie), ACTION(EnReeba_SetupDie), ACTION(EnReeba_Die) },
+    .hitReactions = { ACTION(EnReeba_SetupDamaged), ACTION(EnReeba_Damaged), ACTION(EnReeba_SetupStunned), ACTION(EnReeba_Stunned), ACTION(EnReeba_Recoiled) },
+    .deathActions = { ACTION(EnReeba_StunDie), ACTION(EnReeba_SetupDie), ACTION(EnReeba_Die) },
+    .skelAnimes = { offsetof(EnReeba, skelanime) },
+    .fields = { FIELDS(EnReeba, bigLeeverTimer, scale), FLAGS(Actor, flags, ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE), FIELD(Actor, colorFilterParams), FIELD(Actor, colorFilterTimer), FIELD(Actor, scale) },
+    .defeat = [](Actor* actor) {
+        actor->colChkInfo.health = 0;
+        EnReeba_SetupDie((EnReeba*)actor, gPlayState);
+        Enemy_StartFinishingBlow(gPlayState, actor);
+        return true;
+    },
+};
+
+const StateSyncDef sStalchild = {
+    .name = "Stalchild",
+    .actorId = ACTOR_EN_SKB,
+    .size = sizeof(EnSkb),
+    .actionOffset = offsetof(EnSkb, actionFunc),
+    // Which bones broke off is each game's own (the pieces are allocated there)
+    .fightActions = { ACTION(func_80AFCE5C), ACTION(func_80AFCFF0), ACTION(EnSkb_Advance), ACTION(EnSkb_SetupAttack), ACTION(func_80AFD508), ACTION(func_80AFD59C), ACTION(func_80AFD6CC), ACTION(func_80AFD880) },
+    .hitReactions = { ACTION(func_80AFD59C), ACTION(func_80AFD6CC) },
+    .deathActions = { ACTION(func_80AFD880) },
+    .skelAnimes = { offsetof(EnSkb, skelAnime) },
+    .fields = { FIELDS(EnSkb, actionState, setColliderAT), FIELD(EnSkb, headlessYawOffset), FLAGS(Actor, flags, ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE), FIELD(Actor, colorFilterParams), FIELD(Actor, colorFilterTimer), FIELD(Actor, scale) },
+    .defeat = [](Actor* actor) {
+        actor->colChkInfo.health = 0;
+        func_80AFD7B4((EnSkb*)actor, gPlayState);
+        Enemy_StartFinishingBlow(gPlayState, actor);
+        return true;
+    },
+};
+
+const StateSyncDef sArmos = {
+    .name = "Armos",
+    .actorId = ACTOR_EN_AM,
+    .size = sizeof(EnAm),
+    .match = [](Actor* actor) { return actor->params == ARMOS_ENEMY; },
+    .actionOffset = offsetof(EnAm, actionFunc),
+    // Not EnAm_Sleep: each game's wakes up when a Link comes near it. It blows up when deathTimer runs out
+    .fightActions = { ACTION(EnAm_Lunge), ACTION(EnAm_Cooldown), ACTION(EnAm_RotateToHome), ACTION(EnAm_MoveToHome), ACTION(EnAm_RotateToInit), ACTION(EnAm_Ricochet), ACTION(EnAm_Stunned), ACTION(EnAm_RecoilFromDamage) },
+    .hitReactions = { ACTION(EnAm_Stunned), ACTION(EnAm_RecoilFromDamage), ACTION(EnAm_Ricochet) },
+    .isDefeated = [](Actor* actor) { return (bool)(((EnAm*)actor)->deathTimer != 0); },
+    .skelAnimes = { offsetof(EnAm, skelAnime) },
+    .fields = { FIELD(EnAm, behavior), FIELDS(EnAm, unk_258, shakeOrigin), FLAGS(Actor, flags, ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE), FIELD(Actor, colorFilterParams), FIELD(Actor, colorFilterTimer), FIELD(Actor, scale) },
+    .defeat = [](Actor* actor) {
+        actor->colChkInfo.health = 0;
+        EnAm_SetupRecoilFromDamage((EnAm*)actor, gPlayState);
+        Enemy_StartFinishingBlow(gPlayState, actor);
+        return true;
+    },
+};
+
+const StateSyncDef sAnubis = {
+    .name = "Anubis",
+    .actorId = ACTOR_EN_ANUBICE,
+    .size = sizeof(EnAnubice),
+    .actionOffset = offsetof(EnAnubice, actionFunc),
+    // Not EnAnubice_FindFlameCircles: each game looks for its own fire rings when it spawns
+    .fightActions = { ACTION(EnAnubice_Idle), ACTION(EnAnubice_GoToHome), ACTION(EnAnubice_SetupShootFireball), ACTION(EnAnubice_ShootFireball) },
+    .deathActions = { ACTION(EnAnubice_SetupDie), ACTION(EnAnubice_Die) },
+    .skelAnimes = { offsetof(EnAnubice, skelAnime) },
+    .fields = { FIELDS(EnAnubice, timeAlive, focusHeightOffset), FIELDS(EnAnubice, fireballPos, knockbackRecoveryVelocity), FLAGS(Actor, flags, ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE), FIELD(Actor, colorFilterParams), FIELD(Actor, colorFilterTimer), FIELD(Actor, scale) },
+    .defeat = [](Actor* actor) {
+        actor->colChkInfo.health = 0;
+        EnAnubice_SetupDie((EnAnubice*)actor, gPlayState);
+        Enemy_StartFinishingBlow(gPlayState, actor);
+        return true;
+    },
+};
+
+const StateSyncDef sBubble = {
+    .name = "Bubble",
+    .actorId = ACTOR_EN_BB,
+    .size = sizeof(EnBb),
+    .match = [](Actor* actor) { return actor->params >= ENBB_GREEN_BIG && actor->params <= ENBB_BLUE; },
+    .actionOffset = offsetof(EnBb, actionFunc),
+    // Blue, red, white and green ones; a red one's flame trail is each game's own
+    .fightActions = { ACTION(EnBb_Blue), ACTION(EnBb_Red), ACTION(EnBb_White), ACTION(EnBb_Green), ACTION(EnBb_Down), ACTION(EnBb_Damage), ACTION(EnBb_Stunned) },
+    .hitReactions = { ACTION(EnBb_Damage), ACTION(EnBb_Stunned), ACTION(EnBb_Down) },
+    .deathActions = { ACTION(EnBb_Death) },
+    .skelAnimes = { offsetof(EnBb, skelAnime) },
+    .fields = { FIELDS(EnBb, action, unk_254), FIELDS(EnBb, moveMode, flameScaleX), FIELDS(EnBb, path, flameEnvColor), FIELDS(EnBb, fireIceTimer, dmgEffect), FLAGS(Actor, flags, ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE), FIELD(Actor, colorFilterParams), FIELD(Actor, colorFilterTimer), FIELD(Actor, scale) },
+    .defeat = [](Actor* actor) {
+        actor->colChkInfo.health = 0;
+        if (actor->params == ENBB_RED) {
+            EnBb_KillFlameTrail((EnBb*)actor);
+        }
+        EnBb_SetupDeath((EnBb*)actor, gPlayState);
+        Enemy_StartFinishingBlow(gPlayState, actor);
+        return true;
+    },
+};
+
+const StateSyncDef sTorchSlug = {
+    .name = "Torch Slug",
+    .actorId = ACTOR_EN_BW,
+    .size = sizeof(EnBw),
+    .actionOffset = offsetof(EnBw, actionFunc),
+    .fightActions = { ACTION(func_809CE884), ACTION(func_809CEA24), ACTION(func_809CF7AC), ACTION(func_809CF984), ACTION(func_809CFC4C), ACTION(func_809CFF98), ACTION(func_809D0268), ACTION(func_809D0424), ACTION(func_809D014C) },
+    .deathActions = { ACTION(func_809D014C) },
+    .skelAnimes = { offsetof(EnBw, skelAnime) },
+    .fields = { FIELDS(EnBw, unk_220, unk_224), FIELDS(EnBw, color1, unk_250), FIELDS(EnBw, unk_258, unk_288), FLAGS(Actor, flags, ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE), FIELD(Actor, colorFilterParams), FIELD(Actor, colorFilterTimer), FIELD(Actor, scale) },
+    .defeat = [](Actor* actor) {
+        actor->colChkInfo.health = 0;
+        func_809D00F4((EnBw*)actor);
+        Enemy_StartFinishingBlow(gPlayState, actor);
+        return true;
+    },
+};
+
+const StateSyncDef sWitheredBaba = {
+    .name = "Withered Deku Baba",
+    .actorId = ACTOR_EN_KAREBABA,
+    .size = sizeof(EnKarebaba),
+    .actionOffset = offsetof(EnKarebaba, actionFunc),
+    // Not waiting in the ground or growing: each game's comes up when a Link comes near it
+    .fightActions = { ACTION(EnKarebaba_Awaken), ACTION(EnKarebaba_Upright), ACTION(EnKarebaba_Spin), ACTION(EnKarebaba_Retract), ACTION(EnKarebaba_Dying), ACTION(EnKarebaba_DeadItemDrop), ACTION(EnKarebaba_Dead) },
+    .deathActions = { ACTION(EnKarebaba_Dying), ACTION(EnKarebaba_DeadItemDrop), ACTION(EnKarebaba_Dead) },
+    .skelAnimes = { offsetof(EnKarebaba, skelAnime) },
+    .fields = { FLAGS(EnKarebaba, bodyCollider.base.acFlags, AC_HARD), FLAGS(Actor, flags, ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE), FIELD(Actor, colorFilterParams), FIELD(Actor, colorFilterTimer), FIELD(Actor, scale) },
+    .defeat = [](Actor* actor) {
+        actor->colChkInfo.health = 0;
+        EnKarebaba_SetupDying((EnKarebaba*)actor);
+        Enemy_StartFinishingBlow(gPlayState, actor);
+        return true;
+    },
+};
+
+const StateSyncDef sPoe = {
+    .name = "Poe",
+    .actorId = ACTOR_EN_POH,
+    .size = sizeof(EnPoh),
+    .actionOffset = offsetof(EnPoh, actionFunc),
+    // Not appearing: each game's shows up by itself. Its soul, after, is each player's own to catch
+    .fightActions = { ACTION(func_80ADEAC4), ACTION(EnPoh_Idle), ACTION(func_80ADEC9C), ACTION(EnPoh_Attack), ACTION(func_80ADEECC), ACTION(func_80ADF574), ACTION(func_80ADF5E0), ACTION(EnPoh_Disappear), ACTION(EnPoh_Appear), ACTION(func_80ADF894) },
+    .hitReactions = { ACTION(func_80ADEECC) },
+    .deathActions = { ACTION(func_80ADF15C), ACTION(EnPoh_Death), ACTION(func_80ADFE28), ACTION(func_80ADFE80), ACTION(func_80AE009C), ACTION(EnPoh_TalkRegular), ACTION(EnPoh_TalkComposer) },
+    .skelAnimes = { offsetof(EnPoh, skelAnime) },
+    .fields = { FIELDS(EnPoh, unk_194, unk_195), FIELDS(EnPoh, unk_198, unk_19C), FIELDS(EnPoh, lightColor, envColor), FLAGS(EnPoh, colliderCyl.base.acFlags, AC_ON), FLAGS(Actor, flags, ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE), FIELD(Actor, colorFilterParams), FIELD(Actor, colorFilterTimer), FIELD(Actor, scale) },
+    .defeat = [](Actor* actor) {
+        actor->colChkInfo.health = 0;
+        func_80ADE48C((EnPoh*)actor);
+        Enemy_StartFinishingBlow(gPlayState, actor);
+        return true;
+    },
+};
+
+const StateSyncDef sShellBlade = {
+    .name = "Shell Blade",
+    .actorId = ACTOR_EN_SB,
+    .size = sizeof(EnSb),
+    .actionOffset = offsetof(EnSb, actionFunc),
+    // Not EnSb_WaitClosed: each game's opens up when a Link comes near it. It breaks apart when isDead is set
+    .fightActions = { ACTION(EnSb_Open), ACTION(EnSb_WaitOpen), ACTION(EnSb_Lunge), ACTION(EnSb_Bounce), ACTION(EnSb_Cooldown), ACTION(EnSb_TurnAround) },
+    .isDefeated = [](Actor* actor) { return (bool)(((EnSb*)actor)->isDead); },
+    .skelAnimes = { offsetof(EnSb, skelAnime) },
+    .fields = { FIELD(EnSb, behavior), FIELDS(EnSb, timer, bouncesLeft), FLAGS(Actor, flags, ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE), FIELD(Actor, colorFilterParams), FIELD(Actor, colorFilterTimer), FIELD(Actor, scale) },
+    .defeat = [](Actor* actor) {
+        actor->colChkInfo.health = 0;
+        EnSb* sb = (EnSb*)actor;
+        BodyBreak_Alloc(&sb->bodyBreak, 8, gPlayState);
+        sb->isDead = true;
+        Enemy_StartFinishingBlow(gPlayState, actor);
+        return true;
+    },
+};
+
+const StateSyncDef sPeahat = {
+    .name = "Peahat",
+    .actorId = ACTOR_EN_PEEHAT,
+    .size = sizeof(EnPeehat),
+    .match = [](Actor* actor) { return actor->params != PEAHAT_TYPE_LARVA; },
+    .actionOffset = offsetof(EnPeehat, actionFunc),
+    // Not resting on the ground: each game's takes off when a Link comes near it. Its larvae are each game's own
+    .fightActions = { ACTION(EnPeehat_Flying_StateRise), ACTION(EnPeehat_Flying_StateFly), ACTION(EnPeehat_Flying_StateLanding), ACTION(EnPeehat_Ground_StateRise), ACTION(EnPeehat_Ground_StateHover), ACTION(EnPeehat_Ground_StateSeekPlayer), ACTION(EnPeehat_Ground_StateReturnHome), ACTION(EnPeehat_Ground_StateLanding), ACTION(EnPeehat_StateAttackRecoil), ACTION(EnPeehat_StateBoomerangStunned), ACTION(EnPeehat_Adult_StateDie), ACTION(EnPeehat_StateExplode) },
+    .hitReactions = { ACTION(EnPeehat_Adult_StateDie), ACTION(EnPeehat_StateBoomerangStunned), ACTION(EnPeehat_StateAttackRecoil) },
+    .deathActions = { ACTION(EnPeehat_StateExplode) },
+    .skelAnimes = { offsetof(EnPeehat, skelAnime) },
+    .fields = { FIELDS(EnPeehat, state, isStateDieFirstUpdate), FIELDS(EnPeehat, bladeTip, animTimer), FLAGS(Actor, flags, ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE), FIELD(Actor, colorFilterParams), FIELD(Actor, colorFilterTimer), FIELD(Actor, scale) },
+    .defeat = [](Actor* actor) {
+        actor->colChkInfo.health = 0;
+        EnPeehat_Adult_SetStateDie((EnPeehat*)actor);
+        Enemy_StartFinishingBlow(gPlayState, actor);
+        return true;
+    },
+};
+
+const StateSyncDef sStinger = {
+    .name = "Stinger",
+    .actorId = ACTOR_EN_WEIYER,
+    .size = sizeof(EnWeiyer),
+    .actionOffset = offsetof(EnWeiyer, actionFunc),
+    // Not EnWeiyer_Inactive: each game's starts swimming when a Link comes near it
+    .fightActions = { ACTION(EnWeiyer_FreeSwim), ACTION(EnWeiyer_Attack), ACTION(EnWeiyer_TurnAround), ACTION(EnWeiyer_OutOfWater), ACTION(EnWeiyer_StuckOnFloor), ACTION(EnWeiyer_Hurt), ACTION(EnWeiyer_Stunned), ACTION(EnWeiyer_Die), ACTION(EnWeiyer_Dead) },
+    .hitReactions = { ACTION(EnWeiyer_Hurt), ACTION(EnWeiyer_Stunned) },
+    .deathActions = { ACTION(EnWeiyer_Die), ACTION(EnWeiyer_Dead) },
+    .skelAnimes = { offsetof(EnWeiyer, skelAnime) },
+    .fields = { FIELDS(EnWeiyer, timer, targetYaw), FIELDS(EnWeiyer, swimHeight, targetSwimHeight), FLAGS(EnWeiyer, collider.base.acFlags, AC_ON), FLAGS(Actor, flags, ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE), FIELD(Actor, colorFilterParams), FIELD(Actor, colorFilterTimer), FIELD(Actor, scale) },
+    .defeat = [](Actor* actor) {
+        actor->colChkInfo.health = 0;
+        EnWeiyer_SetupDie((EnWeiyer*)actor);
+        Enemy_StartFinishingBlow(gPlayState, actor);
+        return true;
+    },
+};
+
+const StateSyncDef sGerudoFighter = {
+    .name = "Gerudo fighter",
+    .actorId = ACTOR_EN_GELDB,
+    .size = sizeof(EnGeldB),
+    .actionOffset = offsetof(EnGeldB, actionFunc),
+    // Not EnGeldB_Wait: each game's jumps down when a Link comes near it. The key she drops is each player's own
+    .fightActions = { ACTION(EnGeldB_Ready), ACTION(EnGeldB_Advance), ACTION(EnGeldB_Pivot), ACTION(EnGeldB_RollForward), ACTION(EnGeldB_Circle), ACTION(EnGeldB_SpinDodge), ACTION(EnGeldB_Slash), ACTION(EnGeldB_SpinAttack), ACTION(EnGeldB_RollBack), ACTION(EnGeldB_Stunned), ACTION(EnGeldB_Damaged), ACTION(EnGeldB_Jump), ACTION(EnGeldB_Block), ACTION(EnGeldB_Sidestep), ACTION(EnGeldB_Defeated), ACTION(EnGeldB_Flee) },
+    .hitReactions = { ACTION(EnGeldB_Stunned), ACTION(EnGeldB_Damaged) },
+    .deathActions = { ACTION(EnGeldB_Defeated), ACTION(EnGeldB_Flee) },
+    .skelAnimes = { offsetof(EnGeldB, skelAnime) },
+    .fields = { FIELD(EnGeldB, action), FIELDS(EnGeldB, unkTimer, approachRate), FIELD(EnGeldB, unkFloat), FIELDS(EnGeldB, meleeWeaponState, spinAttackState), FIELDS(EnGeldB, invisible, blinkState), FIELD(EnGeldB, headRot), FLAGS(Actor, flags, ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE), FIELD(Actor, colorFilterParams), FIELD(Actor, colorFilterTimer), FIELD(Actor, scale) },
+    .defeat = [](Actor* actor) {
+        actor->colChkInfo.health = 0;
+        EnGeldB_SetupDefeated((EnGeldB*)actor);
+        Enemy_StartFinishingBlow(gPlayState, actor);
+        return true;
+    },
+};
+
 // Which of its stem's hitboxes are on, and which push Link back
 std::vector<SyncField> DekuBabaColliderFields() {
     std::vector<SyncField> fields = { FIELD(EnDekubaba, collider.base.colType),
@@ -3329,6 +3821,18 @@ const std::vector<const StateSyncDef*>& StateSyncDefs() {
     static const std::vector<const StateSyncDef*> defs = {
         &sGohma,
         &sDekuBaba,
+        &sLeever,
+        &sStalchild,
+        &sArmos,
+        &sAnubis,
+        &sBubble,
+        &sTorchSlug,
+        &sWitheredBaba,
+        &sPoe,
+        &sShellBlade,
+        &sPeahat,
+        &sStinger,
+        &sGerudoFighter,
         &sKeese,
         &sSkulltula,
         &sDekuScrub,
@@ -3394,6 +3898,7 @@ void Reset() {
     sBlocks.clear();
     sSynced.clear();
     sDerivedKeys.clear();
+    sSpawnOwner.clear();
     sBreakableKeys.clear();
     sBreakableWasCut.clear();
     sGone.clear();
@@ -3867,6 +4372,7 @@ void OnActorDestroy(Actor* actor) {
         sDebugBusy = nullptr;
     }
     sSeenActors.erase(actor);
+    OnSpawnedDestroy(actor);
     sDerivedKeys.erase(actor);
     sBreakableKeys.erase(actor);
     sBreakableWasCut.erase(actor);
@@ -3928,6 +4434,8 @@ void OnFrame() {
         SendDeadList();
         SendDefeated();
         SendGoneList();
+        ResendSpawns();
+        DropOrphanSpawns();
     }
 }
 
@@ -3944,7 +4452,7 @@ void HandlePacket_ActorState(nlohmann::json& payload) {
     for (auto& entry : payload["actors"]) {
         Key key = entry[0].get<Key>();
         // Only the room owner's state counts; anyone else is just running their own copy for a moment
-        uint32_t owner = RoomOwner(KeyRoom(key));
+        uint32_t owner = KeyOwner(key);
         if (owner != sender) {
             sStateCounters["not owner"]++;
             sStateCounters["last owner seen"] = owner;
@@ -3960,6 +4468,31 @@ void HandlePacket_ActorState(nlohmann::json& payload) {
         remote.health = entry[6].get<s16>();
         remote.frame = sFrame;
     }
+}
+
+void HandlePacket_ActorSpawn(nlohmann::json& payload) {
+    if (!IsForThisScene(payload)) {
+        return;
+    }
+    CheckScene();
+    uint32_t sender = payload.value("clientId", (uint32_t)0);
+    Key key = payload["key"].get<Key>();
+    s16 actorId = payload["id"].get<s16>();
+    if (!IsSpawnedKey(key) || sender == Anchor::Instance->ownClientId || !IsSpawnable(actorId) ||
+        sDead.contains(key) || FindActor(key) != nullptr) {
+        return;
+    }
+    auto& pos = payload["pos"];
+    auto& rot = payload["rot"];
+    Actor* actor = Actor_Spawn(&gPlayState->actorCtx, gPlayState, actorId, pos[0].get<f32>(), pos[1].get<f32>(),
+                               pos[2].get<f32>(), rot[0].get<s16>(), rot[1].get<s16>(), rot[2].get<s16>(),
+                               payload["params"].get<s16>());
+    if (actor == nullptr) {
+        return;
+    }
+    actor->room = payload["room"].get<s8>();
+    sDerivedKeys[actor] = key;
+    sSpawnOwner[key] = sender;
 }
 
 void HandlePacket_ActorHealth(nlohmann::json& payload) {
@@ -3990,7 +4523,8 @@ void HandlePacket_ActorKill(nlohmann::json& payload) {
         sDead.insert(key);
         Actor* actor = FindActor(key);
         // An enemy that got to 0 health here by itself is already playing its own death
-        if (actor != nullptr && actor->update != nullptr && IsSyncedEnemy(actor) && !sKilledHere.contains(key) &&
+        if (actor != nullptr && actor->update != nullptr &&
+            (IsSyncedEnemy(actor) || (IsSpawnedKey(key) && !OwnsKey(key))) && !sKilledHere.contains(key) &&
             (actor->colChkInfo.health > 0 || sRemoteZero.contains(key))) {
             KillEnemy(actor, withEffect);
         }
@@ -4034,7 +4568,7 @@ static void HandleSyncedState(nlohmann::json& payload, uint32_t sender) {
     if (synced == nullptr) {
         return;
     }
-    if (RoomOwner(KeyRoom(key)) != sender) {
+    if (KeyOwner(key) != sender) {
         synced->dropped["not owner"]++;
         return;
     }
@@ -4088,7 +4622,7 @@ void HandlePacket_BossState(nlohmann::json& payload) {
 void HandlePacket_BossHit(nlohmann::json& payload) {
     Key key;
     Synced* synced = FindSynced(payload, &key);
-    if (synced == nullptr || !OwnsRoom(KeyRoom(key))) {
+    if (synced == nullptr || !OwnsKey(key)) {
         return;
     }
     uint32_t hit = payload.value("hit", 0u);

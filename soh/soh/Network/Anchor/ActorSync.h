@@ -41,6 +41,7 @@ void Reset();
 void HandlePacket_ActorState(nlohmann::json& payload);
 void HandlePacket_ActorHealth(nlohmann::json& payload);
 void HandlePacket_ActorKill(nlohmann::json& payload);
+void HandlePacket_ActorSpawn(nlohmann::json& payload);
 void HandlePacket_BlockPush(nlohmann::json& payload);
 void HandlePacket_BlockPos(nlohmann::json& payload);
 void HandlePacket_BossState(nlohmann::json& payload);

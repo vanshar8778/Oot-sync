@@ -585,6 +585,8 @@ void Anchor::ProcessIncomingPacketQueue() {
                 AnchorActorSync::HandlePacket_ActorHealth(payload);
             else if (packetType == ACTOR_KILL)
                 AnchorActorSync::HandlePacket_ActorKill(payload);
+            else if (packetType == ACTOR_SPAWN)
+                AnchorActorSync::HandlePacket_ActorSpawn(payload);
             else if (packetType == BLOCK_PUSH)
                 AnchorActorSync::HandlePacket_BlockPush(payload);
             else if (packetType == LIGHT_BALL)
