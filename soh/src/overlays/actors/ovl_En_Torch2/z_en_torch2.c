@@ -817,3 +817,23 @@ void EnTorch2_Draw(Actor* thisx, PlayState* play2) {
     }
     CLOSE_DISPS(play->state.gfxCtx);
 }
+
+// Anchor co-op: Dark Link was beaten in another player's game, so he goes down here the same way
+void EnTorch2_SyncDefeat(Actor* thisx, PlayState* play) {
+    Player* this = (Player*)thisx;
+
+    if (sActionState == ENTORCH2_DEATH) {
+        return;
+    }
+    func_800F5B58();
+    this->actor.colChkInfo.health = 0;
+    this->actor.flags &= ~(ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE);
+    this->knockbackType = 2;
+    this->knockbackSpeed = 6.0f;
+    this->knockbackYVelocity = 6.0f;
+    this->knockbackDamage = 0;
+    this->knockbackRot = this->actor.yawTowardsPlayer + 0x8000;
+    sDeathFlag++;
+    sActionState = ENTORCH2_DEATH;
+    this->stateFlags3 &= ~PLAYER_STATE3_PAUSE_ACTION_FUNC;
+}

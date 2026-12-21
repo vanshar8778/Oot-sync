@@ -6,7 +6,8 @@ This is Ship of Harkinian 9.3.2 with Anchor co-op extended so that players in th
 - **Common enemies** (Deku Babas, Withered Deku Babas, Keese, Skulltulas, Deku Scrubs, Tektites, Octoroks, Like Likes, Moblins, Dodongos, Baby Dodongos, Beamos, Guays, Biris, Gohma larvae, Wallmasters, Stalchildren, Leevers, Armos, Anubis, Bubbles, Torch Slugs, Poes, Shell Blades, Peahats, Stingers and Gerudo fighters, plus the fork's Stalfos, Lizalfos, Wolfos, Redeads, Iron Knuckles, Freezards, Baris and Dead Hands): same state and animation for everyone, so they can be hit on any screen. Grabs (Like Like, Wallmaster) stay with the Link they grabbed. A Poe's soul and a Gerudo's key are each player's own.
 - **Spawned enemies**: Stalchildren at night in Hyrule Field, Leevers in the desert and fields, and other enemies that spawners make during play. Each game still spawns them around its own Link, and everyone else sees and fights the same ones.
 - **Ganondorf's light ball**: one ball for everyone. He throws it at the nearest Link and returns it to whoever hit it back last; anyone can hit it back, and it can only stun him once. **Ganon** goes after the nearest Link.
-- **Mini-bosses and bosses**: the fight's state machine is shared. Each player sees the intro and death cutscene in their own game.
+- **Bosses and mini-bosses**: all ten dungeon bosses plus Big Octo, the Poe Sisters, Flare Dancer, Iron Knuckles, Stalfos, Lizalfos, Dead Hand and Gerudo fighters. The fight is shared: same moves, same health, anyone's hits count, and the boss goes after the nearest Link. Each game fires its own copy of an attack at the same moment, aimed at its own Link, so a projectile can only hurt the Link on that screen. Each player sees the intro and death cutscene in their own game.
+- **Dark Link** copies whichever Link he's fighting, so each player fights their own; damage and the defeat are shared.
 - **Push blocks, pots, bushes and rocks**.
 - **Time of day**: the room owner's clock is everyone's clock. Sun's Song or sleeping at an inn changes it for everyone.
 - **Progress**: items, keys, flags, switches, torches and silver rupees, as stock Anchor does, plus merging saves instead of overwriting them.
@@ -28,7 +29,7 @@ Room settings (room owner only): **Sync Enemies & Push Blocks** is on by default
 ## Known rough edges
 
 - Players only sync with others in the same version of an area: same age (child or adult) and, now that time is shared, the same time of day.
-- The rest of the enemies (Spikes, Flying Pots and floor tiles, Shaboms, Skullwalltulas, Tailpasarans, Floormasters, Big Poes, and the mini-bosses Flare Dancer, Dark Link, Big Octo and the Poe Sisters) follow the room owner's position but run their own behavior, so their animations can look off on other screens.
+- The rest of the enemies (Spikes, Flying Pots and floor tiles, Shaboms, Skullwalltulas, Tailpasarans, Floormasters, and Big Poes) follow the room owner's position but run their own behavior, so their animations can look off on other screens.
 - Two players together in Hyrule Field at night get both games' Stalchildren, so more of them than in single player.
 - Things spawned during play that aren't in a room's spawn list (most projectiles, some summoned enemies) are still per-player.
 - A player who joins a room in the middle of a fight follows the fight already in progress.

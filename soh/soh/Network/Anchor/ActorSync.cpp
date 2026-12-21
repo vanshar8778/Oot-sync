@@ -34,6 +34,14 @@ extern "C" {
 #include "src/overlays/actors/ovl_En_Vali/z_en_vali.h"
 #include "src/overlays/actors/ovl_En_Wf/z_en_wf.h"
 #include "src/overlays/actors/ovl_En_Dekubaba/z_en_dekubaba.h"
+#include "src/overlays/actors/ovl_En_Bigokuta/z_en_bigokuta.h"
+#include "src/overlays/actors/ovl_En_Po_Sisters/z_en_po_sisters.h"
+#define this self
+#include "src/overlays/actors/ovl_En_Fd/z_en_fd.h"
+#undef this
+#define this self
+#include "src/overlays/actors/ovl_En_Fw/z_en_fw.h"
+#undef this
 #include "src/overlays/actors/ovl_En_Reeba/z_en_reeba.h"
 #include "src/overlays/actors/ovl_En_Skb/z_en_skb.h"
 #include "src/overlays/actors/ovl_En_Am/z_en_am.h"
@@ -555,6 +563,47 @@ void EnGeldB_SpinAttack(EnGeldB* actor, PlayState* play);
 void EnGeldB_SpinDodge(EnGeldB* actor, PlayState* play);
 void EnGeldB_Stunned(EnGeldB* actor, PlayState* play);
 void EnGeldB_SetupDefeated(EnGeldB* gerudo);
+void func_809BDB90(EnBigokuta* actor, PlayState* play);
+void func_809BDC08(EnBigokuta* actor, PlayState* play);
+void func_809BDF34(EnBigokuta* actor, PlayState* play);
+void func_809BDFC8(EnBigokuta* actor, PlayState* play);
+void func_809BE058(EnBigokuta* actor, PlayState* play);
+void func_809BE180(EnBigokuta* actor, PlayState* play);
+void func_809BE3E4(EnBigokuta* actor, PlayState* play);
+void func_809BE4A4(EnBigokuta* actor, PlayState* play);
+void func_809BE518(EnBigokuta* actor, PlayState* play);
+void func_809BE26C(EnBigokuta* actor, PlayState* play);
+void func_809BD5E0(EnBigokuta* octo);
+void func_80ADA4A8(EnPoSisters* actor, PlayState* play);
+void func_80ADA530(EnPoSisters* actor, PlayState* play);
+void func_80ADA6A0(EnPoSisters* actor, PlayState* play);
+void func_80ADA7F0(EnPoSisters* actor, PlayState* play);
+void func_80ADA8C0(EnPoSisters* actor, PlayState* play);
+void func_80ADA9E8(EnPoSisters* actor, PlayState* play);
+void func_80ADAAA4(EnPoSisters* actor, PlayState* play);
+void func_80ADAC70(EnPoSisters* actor, PlayState* play);
+void func_80ADAD54(EnPoSisters* actor, PlayState* play);
+void func_80ADAE6C(EnPoSisters* actor, PlayState* play);
+void func_80ADB338(EnPoSisters* actor, PlayState* play);
+void func_80ADB4B0(EnPoSisters* actor, PlayState* play);
+void func_80ADB51C(EnPoSisters* actor, PlayState* play);
+void func_80ADB770(EnPoSisters* actor, PlayState* play);
+void func_80ADAFC0(EnPoSisters* actor, PlayState* play);
+void func_80ADB17C(EnPoSisters* actor, PlayState* play);
+void func_80AD99D4(EnPoSisters* poe, PlayState* play);
+void EnPoSisters_Draw(Actor* thisx, PlayState* play);
+void EnFd_Reappear(EnFd* actor, PlayState* play);
+void EnFd_SpinAndGrow(EnFd* actor, PlayState* play);
+void EnFd_JumpToGround(EnFd* actor, PlayState* play);
+void EnFd_Land(EnFd* actor, PlayState* play);
+void EnFd_SpinAndSpawnFire(EnFd* actor, PlayState* play);
+void EnFd_Run(EnFd* actor, PlayState* play);
+void EnFd_WaitForCore(EnFd* actor, PlayState* play);
+void EnFw_Bounce(EnFw* actor, PlayState* play);
+void EnFw_Run(EnFw* actor, PlayState* play);
+void EnFw_TurnToParentInitPos(EnFw* actor, PlayState* play);
+void EnFw_JumpToParentInitPos(EnFw* actor, PlayState* play);
+void EnTorch2_SyncDefeat(Actor* thisx, PlayState* play);
 void EnDekubaba_Grow(EnDekubaba* baba, PlayState* play);
 void EnDekubaba_Retract(EnDekubaba* baba, PlayState* play);
 void EnDekubaba_DecideLunge(EnDekubaba* baba, PlayState* play);
@@ -3200,6 +3249,138 @@ const StateSyncDef sGerudoFighter = {
     },
 };
 
+// Big Octo, in Jabu-Jabu. The platform ride down and his intro are each game's own; the fight is everyone's.
+const StateSyncDef sBigOcto = {
+    .name = "Big Octo",
+    .actorId = ACTOR_EN_BIGOKUTA,
+    .size = sizeof(EnBigokuta),
+    .actionOffset = offsetof(EnBigokuta, actionFunc),
+    .fightActions = { ACTION(func_809BDB90), ACTION(func_809BDC08), ACTION(func_809BDF34), ACTION(func_809BDFC8), ACTION(func_809BE058), ACTION(func_809BE180), ACTION(func_809BE3E4), ACTION(func_809BE4A4), ACTION(func_809BE518), ACTION(func_809BE26C) },
+    .hitReactions = { ACTION(func_809BDF34), ACTION(func_809BE058), ACTION(func_809BE180) },
+    .deathActions = { ACTION(func_809BE26C) },
+    .skelAnimes = { offsetof(EnBigokuta, skelAnime) },
+    .fields = { FIELDS(EnBigokuta, unk_194, unk_19A), FLAGS(EnBigokuta, collider.base.acFlags, AC_ON),
+                FLAGS(EnBigokuta, cylinder[0].base.atFlags, AT_ON), FIELD(Actor, params), FLAGS(Actor, flags, ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE), FIELD(Actor, colorFilterParams), FIELD(Actor, colorFilterTimer), FIELD(Actor, scale) },
+    .defeat = [](Actor* actor) {
+        actor->colChkInfo.health = 0;
+        func_809BD5E0((EnBigokuta*)actor);
+        Enemy_StartFinishingBlow(gPlayState, actor);
+        return true;
+    },
+};
+
+// The Poe Sisters, in the Forest Temple. Meg's copies are each game's own; they follow the real Meg, who's
+// everyone's, so they show up where hers do. The flames they steal at the start are each game's cutscene.
+const StateSyncDef sPoeSister = {
+    .name = "Poe Sister",
+    .actorId = ACTOR_EN_PO_SISTERS,
+    .size = sizeof(EnPoSisters),
+    .actionOffset = offsetof(EnPoSisters, actionFunc),
+    .fightActions = { ACTION(func_80ADA4A8), ACTION(func_80ADA530), ACTION(func_80ADA6A0), ACTION(func_80ADA7F0), ACTION(func_80ADA8C0), ACTION(func_80ADA9E8), ACTION(func_80ADAAA4), ACTION(func_80ADAC70), ACTION(func_80ADAD54), ACTION(func_80ADAE6C), ACTION(func_80ADB338), ACTION(func_80ADB4B0), ACTION(func_80ADB51C), ACTION(func_80ADB770), ACTION(func_80ADAFC0), ACTION(func_80ADB17C) },
+    .hitReactions = { ACTION(func_80ADAAA4), ACTION(func_80ADAC70) },
+    .deathActions = { ACTION(func_80ADAFC0), ACTION(func_80ADB17C) },
+    .skelAnimes = { offsetof(EnPoSisters, skelAnime) },
+    .fields = { FIELDS(EnPoSisters, unk_196, unk_19C), FIELD(EnPoSisters, unk_22E), FIELD(EnPoSisters, unk_294),
+                FIELD(EnPoSisters, collider.base.colType), FLAGS(EnPoSisters, collider.base.acFlags, AC_HARD), FLAGS(Actor, flags, ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE), FIELD(Actor, colorFilterParams), FIELD(Actor, colorFilterTimer), FIELD(Actor, scale) },
+    // Hidden while she waits to come back
+    .onApply = [](Actor* actor, const void* before) {
+        actor->draw = ((EnPoSisters*)actor)->actionFunc == func_80ADB338 ? nullptr : EnPoSisters_Draw;
+    },
+    .defeat = [](Actor* actor) {
+        actor->colChkInfo.health = 0;
+        func_80AD99D4((EnPoSisters*)actor, gPlayState);
+        Enemy_StartFinishingBlow(gPlayState, actor);
+        return true;
+    },
+};
+
+// Flare Dancer's core, which runs around while the dancer is down and takes the hits for it
+const StateSyncDef sFlareDancerCore = {
+    .name = "Flare Dancer's core",
+    .actorId = ACTOR_EN_FW,
+    .size = sizeof(EnFw),
+    .actionOffset = offsetof(EnFw, actionFunc),
+    .fightActions = { ACTION(EnFw_Bounce), ACTION(EnFw_Run), ACTION(EnFw_TurnToParentInitPos), ACTION(EnFw_JumpToParentInitPos) },
+    .skelAnimes = { offsetof(EnFw, skelAnime) },
+    .fields = { FIELDS(EnFw, bompPos, runRadius), FLAGS(Actor, flags, ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE), FIELD(Actor, colorFilterParams), FIELD(Actor, colorFilterTimer), FIELD(Actor, scale) },
+    .isMember = true,
+};
+
+Actor* FindFlareDancerCore(Actor* dancer) {
+    Actor* core = dancer->child;
+    return core != nullptr && core->id == ACTOR_EN_FW && core->update != nullptr ? core : nullptr;
+}
+
+constexpr s16 FLARE_DANCER_CORE_DEAD = 0x4000;
+
+// Flare Dancer, in the Fire Temple. Her flames are each game's own.
+const StateSyncDef sFlareDancer = {
+    .name = "Flare Dancer",
+    .actorId = ACTOR_EN_FD,
+    .size = sizeof(EnFd),
+    .actionOffset = offsetof(EnFd, actionFunc),
+    .fightActions = { ACTION(EnFd_Reappear), ACTION(EnFd_SpinAndGrow), ACTION(EnFd_JumpToGround), ACTION(EnFd_Land), ACTION(EnFd_SpinAndSpawnFire), ACTION(EnFd_Run), ACTION(EnFd_WaitForCore) },
+    .isDefeated = [](Actor* actor) {
+        EnFd* fd = (EnFd*)actor;
+        return actor->colChkInfo.health == 0 && fd->actionFunc == EnFd_WaitForCore &&
+               ((actor->params & FLARE_DANCER_CORE_DEAD) || fd->spinTimer != 0);
+    },
+    .skelAnimes = { offsetof(EnFd, skelAnime) },
+    .fields = { FIELD(EnFd, coreActive), FIELDS(EnFd, initYawToInitPos, runDir), FIELDS(EnFd, spinTimer, fadeAlpha),
+                FIELD(EnFd, corePos), FIELD(Actor, params), FLAGS(Actor, flags, ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE), FIELD(Actor, colorFilterParams), FIELD(Actor, colorFilterTimer), FIELD(Actor, scale) },
+    .defeat = [](Actor* actor) {
+        EnFd* fd = (EnFd*)actor;
+        actor->colChkInfo.health = 0;
+        Actor* core = FindFlareDancerCore(actor);
+        if (core != nullptr && ((EnFw*)core)->actionFunc == EnFw_Run) {
+            // Blows up, like when it's hit for the last time here
+            if (((EnFw*)core)->explosionTimer == 0) {
+                ((EnFw*)core)->explosionTimer = 6;
+            }
+        } else {
+            if (core != nullptr) {
+                Actor_Kill(core);
+            }
+            actor->params |= FLARE_DANCER_CORE_DEAD;
+            fd->spinTimer = 0;
+            fd->invincibilityTimer = 0;
+            fd->actionFunc = EnFd_WaitForCore;
+        }
+        Enemy_StartFinishingBlow(gPlayState, actor);
+        return true;
+    },
+    .members = { { &sFlareDancerCore, FindFlareDancerCore,
+                   // The room owner's dancer let her core out
+                   [](Actor* dancer) {
+                       EnFd* fd = (EnFd*)dancer;
+                       Actor* core = Actor_SpawnAsChild(&gPlayState->actorCtx, dancer, gPlayState, ACTOR_EN_FW,
+                                                        fd->corePos.x, fd->corePos.y, fd->corePos.z, 0,
+                                                        dancer->shape.rot.y, 0, fd->runDir);
+                       if (core != nullptr) {
+                           core->colChkInfo.health = dancer->colChkInfo.health % 8 != 0 ? dancer->colChkInfo.health % 8 : 8;
+                           fd->coreActive = true;
+                       }
+                   },
+                   [](Actor* core, Actor* dancer) { Actor_Kill(core); } } },
+};
+
+// Dark Link, in the Water Temple. He's built from Link's own code and copies whichever Link he fights, so each
+// game fights its own; the damage and the defeat are everyone's.
+const StateSyncDef sDarkLink = {
+    .name = "Dark Link",
+    .actorId = ACTOR_EN_TORCH2,
+    .size = sizeof(Player),
+    .isLocal = [](Actor* actor) { return true; },
+    .isFighting = [](Actor* actor) { return actor->colChkInfo.health != 0; },
+    .isDefeated = [](Actor* actor) { return actor->colChkInfo.health == 0; },
+    .defeat = [](Actor* actor) {
+        EnTorch2_SyncDefeat(actor, gPlayState);
+        Enemy_StartFinishingBlow(gPlayState, actor);
+        return true;
+    },
+    .targetsOwnLink = true,
+};
+
 // Which of its stem's hitboxes are on, and which push Link back
 std::vector<SyncField> DekuBabaColliderFields() {
     std::vector<SyncField> fields = { FIELD(EnDekubaba, collider.base.colType),
@@ -3821,6 +4002,11 @@ const std::vector<const StateSyncDef*>& StateSyncDefs() {
     static const std::vector<const StateSyncDef*> defs = {
         &sGohma,
         &sDekuBaba,
+        &sBigOcto,
+        &sPoeSister,
+        &sFlareDancer,
+        &sFlareDancerCore,
+        &sDarkLink,
         &sLeever,
         &sStalchild,
         &sArmos,
