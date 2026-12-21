@@ -11,6 +11,8 @@ This is Ship of Harkinian 9.3.2 with Anchor co-op extended so that players in th
 - **Props**: push blocks, pots, bushes, rocks, wooden crates (small and large) and golden gauntlet blocks. Pulling a grave, cutting a sign and playing the Song of Time at a block happen for everyone. Cuccos wander and fly the same for everyone (one you're holding is yours until you throw it). Bombable and hammerable boulders break for everyone, and the rolling Gorons on Death Mountain and in Goron City roll the same for everyone.
 - **Bombs**: you see other players' bombs and bomb-flower bombs, and their explosions. Whether bombs (and swords) hurt other players is the room's PvP setting.
 - **Lit Deku sticks and torches**: you see a player's lit stick, and a torch anyone lights is lit for everyone.
+- **Fire Temple**: the lava platforms, Flare Dancer's elevator, the hookshot lift, the chasing fire wall, the spinning and timed fire statues, and the big statue you push. Walk-up fire statues show their flames for whoever sets them off. Hammer totems, hammer pillars and steps, and bombable walls go down for everyone.
+- **Water Temple**: the water level, Spikes, and bombable walls. Moving platforms and gates follow the water level and switches, which are shared.
 - **Death Mountain's falling rocks**: each game drops them around its own Link, and everyone sees and can be hit by all of them.
 - **Time of day**: the room owner's clock is everyone's clock. Sun's Song or sleeping at an inn changes it for everyone.
 - **Progress**: items, keys, flags, switches, torches and silver rupees, as stock Anchor does, plus merging saves instead of overwriting them.

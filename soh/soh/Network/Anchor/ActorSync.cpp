@@ -35,6 +35,21 @@ extern "C" {
 #include "src/overlays/actors/ovl_En_Wf/z_en_wf.h"
 #include "src/overlays/actors/ovl_En_Dekubaba/z_en_dekubaba.h"
 #include "src/overlays/actors/ovl_En_Niw/z_en_niw.h"
+#include "src/overlays/actors/ovl_Bg_Hidan_Sima/z_bg_hidan_sima.h"
+#include "src/overlays/actors/ovl_Bg_Hidan_Syoku/z_bg_hidan_syoku.h"
+#include "src/overlays/actors/ovl_Bg_Hidan_Fslift/z_bg_hidan_fslift.h"
+#include "src/overlays/actors/ovl_Bg_Hidan_Fwbig/z_bg_hidan_fwbig.h"
+#include "src/overlays/actors/ovl_Bg_Hidan_Rsekizou/z_bg_hidan_rsekizou.h"
+#include "src/overlays/actors/ovl_Bg_Hidan_Sekizou/z_bg_hidan_sekizou.h"
+#include "src/overlays/actors/ovl_Bg_Hidan_Rock/z_bg_hidan_rock.h"
+#include "src/overlays/actors/ovl_Bg_Hidan_Hrock/z_bg_hidan_hrock.h"
+#include "src/overlays/actors/ovl_Bg_Hidan_Dalm/z_bg_hidan_dalm.h"
+#include "src/overlays/actors/ovl_Bg_Hidan_Hamstep/z_bg_hidan_hamstep.h"
+#include "src/overlays/actors/ovl_Bg_Hidan_Kowarerukabe/z_bg_hidan_kowarerukabe.h"
+#include "src/overlays/actors/ovl_Bg_Bombwall/z_bg_bombwall.h"
+#include "src/overlays/actors/ovl_Bg_Breakwall/z_bg_breakwall.h"
+#include "src/overlays/actors/ovl_Bg_Mizu_Bwall/z_bg_mizu_bwall.h"
+#include "src/overlays/actors/ovl_En_Ny/z_en_ny.h"
 #include "src/overlays/actors/ovl_Obj_Bombiwa/z_obj_bombiwa.h"
 #include "src/overlays/actors/ovl_Obj_Hamishi/z_obj_hamishi.h"
 #include "src/overlays/actors/ovl_En_Go2/z_en_go2.h"
@@ -639,6 +654,43 @@ void BgHeavyBlock_Fly(BgHeavyBlock* block, PlayState* play);
 void BgHeavyBlock_Land(BgHeavyBlock* block, PlayState* play);
 s32 ObjTimeblock_SyncSong(Actor* thisx, s32 flagOn, s32 altBit);
 void EnKanban_SyncCut(Actor* thisx, s32 cutType);
+void func_8088E518(BgHidanSima* platform, PlayState* play);
+void func_8088E5D0(BgHidanSima* platform, PlayState* play);
+void func_8088E6D0(BgHidanSima* platform, PlayState* play);
+void func_8088E760(BgHidanSima* platform, PlayState* play);
+void func_8088E7A8(BgHidanSima* platform, PlayState* play);
+void func_8088F4B8(BgHidanSyoku* platform, PlayState* play);
+void func_8088F514(BgHidanSyoku* platform, PlayState* play);
+void func_8088F5A0(BgHidanSyoku* platform, PlayState* play);
+void func_8088F62C(BgHidanSyoku* platform, PlayState* play);
+void BgHidanFslift_Idle(BgHidanFslift* lift, PlayState* play);
+void BgHidanFslift_Descend(BgHidanFslift* lift, PlayState* play);
+void BgHidanFslift_Ascend(BgHidanFslift* lift, PlayState* play);
+void BgHidanFwbig_Lower(BgHidanFwbig* wall, PlayState* play);
+void BgHidanFwbig_Move(BgHidanFwbig* wall, PlayState* play);
+void BgHidanFwbig_Rise(BgHidanFwbig* wall, PlayState* play);
+void BgHidanFwbig_WaitForCs(BgHidanFwbig* wall, PlayState* play);
+void BgHidanFwbig_WaitForPlayer(BgHidanFwbig* wall, PlayState* play);
+void BgHidanFwbig_WaitForSwitch(BgHidanFwbig* wall, PlayState* play);
+void BgHidanFwbig_WaitForTimer(BgHidanFwbig* wall, PlayState* play);
+void EnNy_Move(EnNy* spike, PlayState* play);
+void EnNy_TurnToStone(EnNy* spike, PlayState* play);
+void func_80ABD11C(EnNy* spike, PlayState* play);
+void func_80ABCE50(EnNy* spike, PlayState* play);
+void func_80ABCE90(EnNy* spike, PlayState* play);
+void func_80ABCEEC(EnNy* spike, PlayState* play);
+void EnNy_SetupDie(EnNy* spike, PlayState* play);
+void EnNy_Die(EnNy* spike, PlayState* play);
+void EnNy_UpdateDeath(Actor* thisx, PlayState* play);
+void EnNy_DrawDeathEffect(Actor* thisx, PlayState* play);
+void func_8086ED70(BgBombwall* wall, PlayState* play);
+void BgBreakwall_Wait(BgBreakwall* wall, PlayState* play);
+void BgMizuBwall_Idle(BgMizuBwall* wall, PlayState* play);
+void func_808896B8(BgHidanHrock* pillar, PlayState* play);
+void BgHidanKowarerukabe_Break(BgHidanKowarerukabe* wall, PlayState* play);
+void BgHidanDalm_Wait(BgHidanDalm* totem, PlayState* play);
+void BgHidanDalm_Shrink(BgHidanDalm* totem, PlayState* play);
+void func_8088D434(BgHidanSekizou* statue, PlayState* play);
 void ObjBombiwa_Break(ObjBombiwa* rock, PlayState* play);
 void ObjHamishi_Break(ObjHamishi* rock, PlayState* play);
 void EnGo2_GoronRollingBigContinueRolling(EnGo2* goron, PlayState* play);
@@ -3499,6 +3551,125 @@ const StateSyncDef sDarkLink = {
     .targetsOwnLink = true,
 };
 
+// MARK: Fire Temple
+
+// Platforms are shared, except one this game's Link is standing on: that one moves for that Link (its own code works
+// out where from where they stand), and everyone else sees it move with them.
+bool NotRiddenHere(Actor* actor) {
+    return !DynaPolyActor_IsPlayerOnTop((DynaPolyActor*)actor);
+}
+
+// Stone platforms over the lava: the ones that sink or rise when stood on, and the ones that slide back and forth
+const StateSyncDef sFireTemplePlatform = {
+    .name = "Fire Temple platform",
+    .actorId = ACTOR_BG_HIDAN_SIMA,
+    .size = sizeof(BgHidanSima),
+    .actionOffset = offsetof(BgHidanSima, actionFunc),
+    .fightActions = { ACTION(func_8088E518), ACTION(func_8088E5D0), ACTION(func_8088E6D0), ACTION(func_8088E760), ACTION(func_8088E7A8) },
+    .isFighting = [](Actor* actor) {
+        return NotRiddenHere(actor) && ActionIndex(actor, sFireTemplePlatform) >= 0;
+    },
+    .fields = { FIELD(BgHidanSima, timer) },
+    .npc = true,
+    .sendEvery = 2,
+};
+
+// The elevator in Flare Dancer's room
+const StateSyncDef sFireTempleElevator = {
+    .name = "Fire Temple elevator",
+    .actorId = ACTOR_BG_HIDAN_SYOKU,
+    .size = sizeof(BgHidanSyoku),
+    .actionOffset = offsetof(BgHidanSyoku, actionFunc),
+    .fightActions = { ACTION(func_8088F4B8), ACTION(func_8088F514), ACTION(func_8088F5A0), ACTION(func_8088F62C) },
+    .isFighting = [](Actor* actor) {
+        return NotRiddenHere(actor) && ActionIndex(actor, sFireTempleElevator) >= 0;
+    },
+    .fields = { FIELD(BgHidanSyoku, timer) },
+    .npc = true,
+    .sendEvery = 2,
+};
+
+// The hookshot lift
+const StateSyncDef sFireTempleLift = {
+    .name = "Fire Temple lift",
+    .actorId = ACTOR_BG_HIDAN_FSLIFT,
+    .size = sizeof(BgHidanFslift),
+    .actionOffset = offsetof(BgHidanFslift, actionFunc),
+    .fightActions = { ACTION(BgHidanFslift_Idle), ACTION(BgHidanFslift_Descend), ACTION(BgHidanFslift_Ascend) },
+    .isFighting = [](Actor* actor) {
+        return NotRiddenHere(actor) && ActionIndex(actor, sFireTempleLift) >= 0;
+    },
+    .fields = { FIELD(BgHidanFslift, timer) },
+    .npc = true,
+    .sendEvery = 2,
+};
+
+// The wall of fire that chases you down the hallway
+const StateSyncDef sFireTempleFireWall = {
+    .name = "Fire Temple fire wall",
+    .actorId = ACTOR_BG_HIDAN_FWBIG,
+    .size = sizeof(BgHidanFwbig),
+    .actionOffset = offsetof(BgHidanFwbig, actionFunc),
+    .fightActions = { ACTION(BgHidanFwbig_Lower), ACTION(BgHidanFwbig_Move), ACTION(BgHidanFwbig_Rise), ACTION(BgHidanFwbig_WaitForCs), ACTION(BgHidanFwbig_WaitForPlayer), ACTION(BgHidanFwbig_WaitForSwitch), ACTION(BgHidanFwbig_WaitForTimer) },
+    .fields = { FIELDS(BgHidanFwbig, direction, timer), FIELD(Actor, scale) },
+    .npc = true,
+    .sendEvery = 2,
+};
+
+// The spinning statue that breathes fire
+const StateSyncDef sFireTempleSpinningStatue = {
+    .name = "Fire Temple spinning statue",
+    .actorId = ACTOR_BG_HIDAN_RSEKIZOU,
+    .size = sizeof(BgHidanRsekizou),
+    .isFighting = [](Actor* actor) { return true; },
+    .fields = { FIELDS(BgHidanRsekizou, bendFrame, burnFrame) },
+    .npc = true,
+    .sendEvery = 10,
+};
+
+// Fire-breathing statues on a timer (the ones that breathe at whoever walks up are each game's own, below)
+const StateSyncDef sFireTempleStatue = {
+    .name = "Fire Temple statue",
+    .actorId = ACTOR_BG_HIDAN_SEKIZOU,
+    .size = sizeof(BgHidanSekizou),
+    .match = [](Actor* actor) { return ((BgHidanSekizou*)actor)->updateFunc != func_8088D434; },
+    .isFighting = [](Actor* actor) { return true; },
+    .fields = { FIELDS(BgHidanSekizou, unk_168, unk_170) },
+    .npc = true,
+    .sendEvery = 10,
+};
+
+// MARK: Water Temple
+
+// Spikes
+const StateSyncDef sSpike = {
+    .name = "Spike",
+    .actorId = ACTOR_EN_NY,
+    .size = sizeof(EnNy),
+    .match = [](Actor* actor) { return actor->params == 0; },
+    .actionOffset = offsetof(EnNy, actionFunc),
+    .fightActions = { ACTION(EnNy_Move), ACTION(EnNy_TurnToStone), ACTION(func_80ABD11C), ACTION(func_80ABCE50), ACTION(func_80ABCE90), ACTION(func_80ABCEEC), ACTION(EnNy_SetupDie), ACTION(EnNy_Die) },
+    .deathActions = { ACTION(EnNy_SetupDie), ACTION(EnNy_Die) },
+    .fields = { FIELD(EnNy, unk_1CA), FIELDS(EnNy, unk_1CE, unk_1F4), FIELD(Actor, shape.shadowAlpha),
+                FLAGS(Actor, flags, ACTOR_FLAG_ATTENTION_ENABLED | ACTOR_FLAG_HOSTILE), FIELD(Actor, colorFilterParams),
+                FIELD(Actor, colorFilterTimer) },
+    .defeat = [](Actor* actor) {
+        EnNy* spike = (EnNy*)actor;
+        actor->colChkInfo.health = 0;
+        actor->shape.shadowAlpha = 0;
+        actor->flags &= ~ACTOR_FLAG_ATTENTION_ENABLED;
+        for (s32 i = 0; i < 8; i++) {
+            spike->unk_1F8[i] = actor->world.pos;
+        }
+        spike->timer = 0;
+        actor->update = EnNy_UpdateDeath;
+        actor->draw = EnNy_DrawDeathEffect;
+        spike->actionFunc = EnNy_SetupDie;
+        Enemy_StartFinishingBlow(gPlayState, actor);
+        return true;
+    },
+};
+
 // Gorons rolling around Goron City and Death Mountain Trail. One that a player stops (with a bomb) is theirs from
 // then on: talking to it and its reward are each player's own.
 const StateSyncDef sRollingGoron = {
@@ -4152,6 +4323,13 @@ const std::vector<const StateSyncDef*>& StateSyncDefs() {
         &sGohma,
         &sDekuBaba,
         &sCucco,
+        &sFireTemplePlatform,
+        &sFireTempleElevator,
+        &sFireTempleLift,
+        &sFireTempleFireWall,
+        &sFireTempleSpinningStatue,
+        &sFireTempleStatue,
+        &sSpike,
         &sRollingGoron,
         &sBigOcto,
         &sPoeSister,
@@ -4216,6 +4394,111 @@ const std::vector<const StateSyncDef*>& StateSyncDefs() {
         &sFreezard,
     };
     return defs;
+}
+
+// MARK: - Broken by someone else
+
+// Walls, pillars and steps that something breaks or knocks down set a switch flag, but only look at it when they
+// spawn. When another player's flag comes in, this game's copy goes the same way, by its own code where it can.
+bool IsFlagBreakable(Actor* actor) {
+    switch (actor->id) {
+        case ACTOR_BG_BOMBWALL:
+        case ACTOR_BG_BREAKWALL:
+        case ACTOR_BG_MIZU_BWALL:
+        case ACTOR_BG_HIDAN_HROCK:
+        case ACTOR_BG_HIDAN_HAMSTEP:
+        case ACTOR_BG_HIDAN_KOWARERUKABE:
+        case ACTOR_BG_HIDAN_DALM:
+            return true;
+        default:
+            return false;
+    }
+}
+
+void BreakIfFlagSet(Actor* actor) {
+    s32 params = (u16)actor->params;
+    switch (actor->id) {
+        case ACTOR_BG_BOMBWALL:
+            if (((BgBombwall*)actor)->actionFunc == func_8086ED70 && Flags_GetSwitch(gPlayState, params & 0x3F)) {
+                ((BgBombwall*)actor)->collider.base.acFlags |= AC_HIT;
+            }
+            break;
+        case ACTOR_BG_BREAKWALL:
+            if (((BgBreakwall*)actor)->actionFunc == BgBreakwall_Wait && Flags_GetSwitch(gPlayState, params & 0x3F)) {
+                ((BgBreakwall*)actor)->collider.base.acFlags |= AC_HIT;
+            }
+            break;
+        case ACTOR_BG_MIZU_BWALL:
+            if (((BgMizuBwall*)actor)->actionFunc == BgMizuBwall_Idle &&
+                Flags_GetSwitch(gPlayState, (params >> 8) & 0x3F)) {
+                ((BgMizuBwall*)actor)->collider.base.acFlags |= AC_HIT;
+            }
+            break;
+        case ACTOR_BG_HIDAN_HROCK: {
+            BgHidanHrock* pillar = (BgHidanHrock*)actor;
+            if (pillar->actionFunc == func_808896B8 && Flags_GetSwitch(gPlayState, pillar->unk_16A)) {
+                pillar->collider.base.acFlags |= AC_HIT;
+            }
+            break;
+        }
+        case ACTOR_BG_HIDAN_HAMSTEP: {
+            BgHidanHamstep* step = (BgHidanHamstep*)actor;
+            if ((params & 0xFF) == 0 && step->action == 0 && Flags_GetSwitch(gPlayState, (params >> 8) & 0xFF)) {
+                step->collider.base.acFlags |= AC_HIT;
+            }
+            break;
+        }
+        case ACTOR_BG_HIDAN_KOWARERUKABE:
+            if (Flags_GetSwitch(gPlayState, (params >> 8) & 0x3F)) {
+                BgHidanKowarerukabe_Break((BgHidanKowarerukabe*)actor, gPlayState);
+                SoundSource_PlaySfxAtFixedWorldPos(gPlayState, &actor->world.pos, 40, NA_SE_EV_WALL_BROKEN);
+                Actor_Kill(actor);
+            }
+            break;
+        case ACTOR_BG_HIDAN_DALM: {
+            // The hammer totem: knocked over the same way a hammer does it, minus the hit
+            BgHidanDalm* totem = (BgHidanDalm*)actor;
+            if (totem->actionFunc == BgHidanDalm_Wait && Flags_GetSwitch(gPlayState, totem->switchFlag)) {
+                actor->world.rot.y += 0x4000;
+                actor->world.pos.x += 32.5f * Math_SinS(actor->world.rot.y);
+                actor->world.pos.z += 32.5f * Math_CosS(actor->world.rot.y);
+                actor->flags |= ACTOR_FLAG_UPDATE_CULLING_DISABLED;
+                actor->bgCheckFlags &= ~(2 | 8);
+                actor->speedXZ = 10.0f;
+                totem->actionFunc = BgHidanDalm_Shrink;
+                Audio_PlayActorSound2(actor, NA_SE_EV_DARUMA_VANISH);
+            }
+            break;
+        }
+    }
+}
+
+// Walk-up fire statues breathe at this game's Link by their own code. For another player's Link they breathe here
+// too, so everyone sees the flames (they only burn the Link that set them off).
+void BreatheAtOtherLinks(Actor* actor) {
+    BgHidanSekizou* statue = (BgHidanSekizou*)actor;
+    if (statue->updateFunc != func_8088D434) {
+        return;
+    }
+    for (Actor* npc = gPlayState->actorCtx.actorLists[ACTORCAT_NPC].head; npc != nullptr; npc = npc->next) {
+        if (npc->update != DummyPlayer_Update) {
+            continue;
+        }
+        auto client = Anchor::Instance->clients.find(Anchor::Instance->GetDummyPlayerClientId(npc));
+        if (client == Anchor::Instance->clients.end() || !IsPeer(client->second) ||
+            Actor_WorldDistXZToActor(actor, npc) >= 300.0f) {
+            continue;
+        }
+        bool aligned[2] = { fabsf(actor->world.pos.x - npc->world.pos.x) < 80.0f,
+                            fabsf(actor->world.pos.z - npc->world.pos.z) < 80.0f };
+        s16 yaw = Actor_WorldYawTowardActor(actor, npc);
+        for (s32 i = 0; i < 4; i++) {
+            s16 diff = yaw - i * 0x4000;
+            if (aligned[i % 2] && ABS(diff) <= 0x4000 && statue->unk_168[i] < 4) {
+                statue->unk_168[i] = 35 - statue->unk_168[i];
+            }
+        }
+    }
 }
 
 // MARK: - Bombs
@@ -4328,9 +4611,16 @@ std::unordered_map<Actor*, s16> sTimeblockEffect;        // Song of Time blocks:
 std::unordered_map<Actor*, u16> sSignParts;              // Signs: which parts were still on last frame
 std::unordered_set<Actor*> sGravesPulled;
 
+std::unordered_map<Actor*, Vec3f> sPushedPos;           // Pushable statues: where they were last frame
+std::unordered_map<Actor*, u32> sPushedHereUntil;        // ...and until when this game's Link was pushing
+
+bool IsPushableStatue(Actor* actor) {
+    return actor->id == ACTOR_BG_HIDAN_ROCK && ((BgHidanRock*)actor)->type == 0;
+}
+
 bool IsPropEventActor(Actor* actor) {
     return actor->id == ACTOR_BG_HAKA || actor->id == ACTOR_OBJ_TIMEBLOCK ||
-           (actor->id == ACTOR_EN_KANBAN && actor->params != ENKANBAN_PIECE);
+           (actor->id == ACTOR_EN_KANBAN && actor->params != ENKANBAN_PIECE) || IsPushableStatue(actor);
 }
 
 void SendPropEvent(Key key, const char* kind, nlohmann::json data) {
@@ -4360,6 +4650,23 @@ void PropEventPostUpdate(Actor* actor, Key key) {
                               { { "flag", Flags_GetSwitch(gPlayState, flag) ? 1 : 0 }, { "alt", (actor->params >> 15) & 1 } });
             }
             sTimeblockEffect[actor] = block->demoEffectTimer;
+            break;
+        }
+        case ACTOR_BG_HIDAN_ROCK: {
+            // The big statue a Link pushes: whoever is pushing it sends where it is, and everyone puts theirs there
+            if (((DynaPolyActor*)actor)->unk_150 != 0.0f) {
+                sPushedHereUntil[actor] = sFrame + 10;
+            }
+            auto last = sPushedPos.find(actor);
+            auto until = sPushedHereUntil.find(actor);
+            bool moved = last == sPushedPos.end() || last->second.x != actor->world.pos.x ||
+                         last->second.y != actor->world.pos.y || last->second.z != actor->world.pos.z;
+            if (moved && until != sPushedHereUntil.end() && until->second >= sFrame) {
+                SendPropEvent(key, "moved",
+                              { { "pos", { actor->world.pos.x, actor->world.pos.y, actor->world.pos.z } },
+                                { "home", { actor->home.pos.x, actor->home.pos.y, actor->home.pos.z } } });
+            }
+            sPushedPos[actor] = actor->world.pos;
             break;
         }
         case ACTOR_EN_KANBAN: {
@@ -4743,6 +5050,12 @@ void HandlePacket_LightBallReturn(nlohmann::json& payload) {
 void CheckNewActor(Actor* actor, Key key);
 
 void OnShouldActorUpdate(Actor* actor, bool* should) {
+    if (IsFlagBreakable(actor)) {
+        if (IsEnabled()) {
+            BreakIfFlagSet(actor);
+        }
+        return;
+    }
     if (actor->category == ACTORCAT_EXPLOSIVE && sMirrorBombActors.contains(actor)) {
         *should = false;
         return;
@@ -4788,6 +5101,11 @@ void OnShouldActorUpdate(Actor* actor, bool* should) {
 }
 
 void OnActorUpdate(Actor* actor) {
+    if (actor->id == ACTOR_BG_HIDAN_SEKIZOU) {
+        if (IsEnabled() && HasPeers()) {
+            BreatheAtOtherLinks(actor);
+        }
+    }
     if (IsPropEventActor(actor)) {
         Key key;
         if (IsEnabled() && HasPeers() && GetKey(actor, &key)) {
@@ -4891,6 +5209,8 @@ void OnActorDestroy(Actor* actor) {
     sTimeblockEffect.erase(actor);
     sSignParts.erase(actor);
     sGravesPulled.erase(actor);
+    sPushedPos.erase(actor);
+    sPushedHereUntil.erase(actor);
     OnSpawnedDestroy(actor);
     sDerivedKeys.erase(actor);
     sBreakableKeys.erase(actor);
@@ -5053,6 +5373,13 @@ void HandlePacket_PropEvent(nlohmann::json& payload) {
         if (ObjTimeblock_SyncSong(actor, data.value("flag", 0), data.value("alt", 0))) {
             sPropRemote.insert(actor);
         }
+    } else if (kind == "moved" && IsPushableStatue(actor) && data.is_object() && data.contains("pos") &&
+               data.contains("home") && ((DynaPolyActor*)actor)->unk_150 == 0.0f) {
+        auto& pos = data["pos"];
+        auto& home = data["home"];
+        actor->world.pos = { pos[0].get<f32>(), pos[1].get<f32>(), pos[2].get<f32>() };
+        actor->home.pos = { home[0].get<f32>(), home[1].get<f32>(), home[2].get<f32>() };
+        sPushedPos[actor] = actor->world.pos;
     } else if (kind == "cut" && actor->id == ACTOR_EN_KANBAN && data.is_object()) {
         s32 cut = data.value("cut", -1);
         if (cut >= 0 && cut < 16) {
