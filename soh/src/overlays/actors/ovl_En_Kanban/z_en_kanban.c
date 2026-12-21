@@ -256,7 +256,7 @@ static s16 sSyncCut = -1;
 
 void EnKanban_SyncCut(Actor* thisx, s32 cutType) {
     sSyncCutSign = thisx;
-    sSyncCut = cutType;
+    sSyncCut = (s16)cutType;
 }
 
 void EnKanban_Update(Actor* thisx, PlayState* play2) {
@@ -300,7 +300,7 @@ void EnKanban_Update(Actor* thisx, PlayState* play2) {
                     u8 i;
 
                     if (syncCut >= 0) {
-                        this->cutType = syncCut;
+                        this->cutType = (u8)syncCut;
                     } else if (hitItem->toucher.dmgFlags & 0x700) {
                         this->cutType = sCutTypes[player->meleeWeaponAnimation];
                     } else {

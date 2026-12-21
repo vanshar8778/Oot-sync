@@ -186,7 +186,7 @@ void DummyPlayer_Update(Actor* actor, PlayState* play) {
         } else if (client.unk_860 < 20) {
             scale = client.unk_860 / 20.0f;
         }
-        func_8002836C(play, &player->meleeWeaponInfo[0].tip, &velocity, &accel, &prim, &env, scale * 200.0f, 0, 8);
+        func_8002836C(play, &player->meleeWeaponInfo[0].tip, &velocity, &accel, &prim, &env, (s16)(scale * 200.0f), 0, 8);
     }
 
     if (Anchor::Instance->roomState.pvpMode == 0 ||

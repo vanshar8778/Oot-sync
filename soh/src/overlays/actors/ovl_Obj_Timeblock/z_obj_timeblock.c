@@ -228,8 +228,8 @@ s32 ObjTimeblock_SyncSong(Actor* thisx, s32 flagOn, s32 altBit) {
     if (this->demoEffectTimer > 0) {
         return false;
     }
-    sSyncFlagOn = flagOn;
-    sSyncAltBit = altBit;
+    sSyncFlagOn = (s8)(flagOn != 0);
+    sSyncAltBit = (s8)(altBit != 0);
     this->songObserverFunc = ObjTimeblock_SyncedSong;
     return true;
 }
