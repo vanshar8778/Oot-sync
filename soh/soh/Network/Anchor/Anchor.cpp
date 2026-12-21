@@ -589,6 +589,8 @@ void Anchor::ProcessIncomingPacketQueue() {
                 AnchorActorSync::HandlePacket_ActorSpawn(payload);
             else if (packetType == PROP_EVENT)
                 AnchorActorSync::HandlePacket_PropEvent(payload);
+            else if (packetType == BOMBS)
+                AnchorActorSync::HandlePacket_Bombs(payload);
             else if (packetType == BLOCK_PUSH)
                 AnchorActorSync::HandlePacket_BlockPush(payload);
             else if (packetType == LIGHT_BALL)
@@ -620,6 +622,7 @@ void Anchor::ProcessIncomingPacketQueue() {
     }
 
     UpdateTimeSync();
+    AnchorActorSync::KeepActorsNearPeersAwake();
 }
 
 // MARK: - Misc/Helpers

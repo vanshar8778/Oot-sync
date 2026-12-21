@@ -35,6 +35,11 @@ extern "C" {
 #include "src/overlays/actors/ovl_En_Wf/z_en_wf.h"
 #include "src/overlays/actors/ovl_En_Dekubaba/z_en_dekubaba.h"
 #include "src/overlays/actors/ovl_En_Niw/z_en_niw.h"
+#include "src/overlays/actors/ovl_Obj_Bombiwa/z_obj_bombiwa.h"
+#include "src/overlays/actors/ovl_Obj_Hamishi/z_obj_hamishi.h"
+#include "src/overlays/actors/ovl_En_Go2/z_en_go2.h"
+#include "src/overlays/actors/ovl_En_Bom/z_en_bom.h"
+#include "src/overlays/actors/ovl_En_Bombf/z_en_bombf.h"
 #include "src/overlays/actors/ovl_Bg_Haka/z_bg_haka.h"
 #include "src/overlays/actors/ovl_Obj_Kibako/z_obj_kibako.h"
 #include "src/overlays/actors/ovl_Obj_Kibako2/z_obj_kibako2.h"
@@ -634,6 +639,13 @@ void BgHeavyBlock_Fly(BgHeavyBlock* block, PlayState* play);
 void BgHeavyBlock_Land(BgHeavyBlock* block, PlayState* play);
 s32 ObjTimeblock_SyncSong(Actor* thisx, s32 flagOn, s32 altBit);
 void EnKanban_SyncCut(Actor* thisx, s32 cutType);
+void ObjBombiwa_Break(ObjBombiwa* rock, PlayState* play);
+void ObjHamishi_Break(ObjHamishi* rock, PlayState* play);
+void EnGo2_GoronRollingBigContinueRolling(EnGo2* goron, PlayState* play);
+void EnGo2_ContinueRolling(EnGo2* goron, PlayState* play);
+void EnGo2_SlowRolling(EnGo2* goron, PlayState* play);
+void EnGo2_GroundRolling(EnGo2* goron, PlayState* play);
+void EnGo2_ReverseRolling(EnGo2* goron, PlayState* play);
 void EnDekubaba_Grow(EnDekubaba* baba, PlayState* play);
 void EnDekubaba_Retract(EnDekubaba* baba, PlayState* play);
 void EnDekubaba_DecideLunge(EnDekubaba* baba, PlayState* play);
@@ -783,6 +795,7 @@ static const std::string ACTOR_HEALTH = "ACTOR_HEALTH";
 static const std::string ACTOR_KILL = "ACTOR_KILL";
 static const std::string ACTOR_SPAWN = "ACTOR_SPAWN";
 static const std::string PROP_EVENT = "PROP_EVENT";
+static const std::string BOMBS = "BOMBS";
 static const std::string BLOCK_PUSH = "BLOCK_PUSH";
 static const std::string BLOCK_POS = "BLOCK_POS";
 static const std::string BOSS_STATE = "BOSS_STATE";
@@ -901,7 +914,7 @@ void DeriveKey(Actor* actor) {
         GetActorListIndex(actor) >= 0) {
         return;
     }
-    if (actor->parent->id == ACTOR_EN_ENCOUNT1 && IsSpawnable(actor->id)) {
+    if ((actor->parent->id == ACTOR_EN_ENCOUNT1 || actor->parent->id == ACTOR_EN_ENCOUNT2) && IsSpawnable(actor->id)) {
         OwnSpawn(actor);
         return;
     }
@@ -1056,6 +1069,7 @@ bool IsSpawnable(s16 actorId) {
         case ACTOR_EN_REEBA:
         case ACTOR_EN_TITE:
         case ACTOR_EN_WF:
+        case ACTOR_EN_FIRE_ROCK: // Death Mountain's falling rocks
             return true;
         default:
             return false;
@@ -1232,6 +1246,47 @@ void FollowRoomOwnerOffscreen() {
             continue;
         }
         FollowRoomOwner(actor, key);
+    }
+}
+
+// The game only updates an actor near its own camera. Enemies this game runs for everyone (as room owner, or because
+// it spawned them) also have to keep going near another player's Link, or they'd freeze where that player is fighting
+// them. Marked after the frame's drawing, which works out what's in view, and before the next frame's updates.
+void KeepActorsNearPeersAwakeHere() {
+    if (gPlayState == nullptr || !IsEnabled() || !HasPeers()) {
+        return;
+    }
+    std::vector<Vec3f> links;
+    for (Actor* npc = gPlayState->actorCtx.actorLists[ACTORCAT_NPC].head; npc != nullptr; npc = npc->next) {
+        if (npc->update != DummyPlayer_Update) {
+            continue;
+        }
+        auto client = Anchor::Instance->clients.find(Anchor::Instance->GetDummyPlayerClientId(npc));
+        if (client != Anchor::Instance->clients.end() && IsPeer(client->second)) {
+            links.push_back(npc->world.pos);
+        }
+    }
+    if (links.empty()) {
+        return;
+    }
+    constexpr f32 AWAKE_DIST_SQ = 1500.0f * 1500.0f;
+    for (s32 category = 0; category < ACTORCAT_MAX; category++) {
+        if (category == ACTORCAT_PLAYER) {
+            continue;
+        }
+        for (Actor* actor = gPlayState->actorCtx.actorLists[category].head; actor != nullptr; actor = actor->next) {
+            Key key;
+            if (actor->update == nullptr || (actor->flags & ACTOR_FLAG_INSIDE_CULLING_VOLUME) ||
+                (!IsSyncedEnemy(actor) && !HasStateSyncDef(actor)) || !GetKey(actor, &key) || !OwnsActor(actor, key)) {
+                continue;
+            }
+            for (Vec3f link : links) {
+                if (Math3D_Vec3fDistSq(&actor->world.pos, &link) < AWAKE_DIST_SQ) {
+                    actor->flags |= ACTOR_FLAG_INSIDE_CULLING_VOLUME;
+                    break;
+                }
+            }
+        }
     }
 }
 
@@ -1473,7 +1528,7 @@ std::unordered_set<Actor*> sTakenHere;             // ...the ones this game's Li
 bool IsBreakable(Actor* actor) {
     return actor->id == ACTOR_OBJ_TSUBO || actor->id == ACTOR_EN_KUSA || actor->id == ACTOR_EN_ISHI ||
            actor->id == ACTOR_BG_GANON_OTYUKA || actor->id == ACTOR_OBJ_KIBAKO || actor->id == ACTOR_OBJ_KIBAKO2 ||
-           actor->id == ACTOR_BG_HEAVY_BLOCK;
+           actor->id == ACTOR_BG_HEAVY_BLOCK || actor->id == ACTOR_OBJ_BOMBIWA || actor->id == ACTOR_OBJ_HAMISHI;
 }
 
 // A golden gauntlet block a Link has picked up (it stays that game's own, and goes from everyone else's)
@@ -1520,6 +1575,14 @@ void BreakHere(Actor* actor, bool cut, bool effect) {
             case ACTOR_OBJ_KIBAKO:
                 ObjKibako_AirBreak((ObjKibako*)actor, gPlayState);
                 SoundSource_PlaySfxAtFixedWorldPos(gPlayState, &actor->world.pos, 20, NA_SE_EV_WOODBOX_BREAK);
+                break;
+            case ACTOR_OBJ_BOMBIWA:
+                ObjBombiwa_Break((ObjBombiwa*)actor, gPlayState);
+                SoundSource_PlaySfxAtFixedWorldPos(gPlayState, &actor->world.pos, 80, NA_SE_EV_WALL_BROKEN);
+                break;
+            case ACTOR_OBJ_HAMISHI:
+                ObjHamishi_Break((ObjHamishi*)actor, gPlayState);
+                SoundSource_PlaySfxAtFixedWorldPos(gPlayState, &actor->world.pos, 40, NA_SE_EV_WALL_BROKEN);
                 break;
             case ACTOR_BG_HEAVY_BLOCK:
                 BgHeavyBlock_SpawnPieces((BgHeavyBlock*)actor, gPlayState);
@@ -3436,6 +3499,24 @@ const StateSyncDef sDarkLink = {
     .targetsOwnLink = true,
 };
 
+// Gorons rolling around Goron City and Death Mountain Trail. One that a player stops (with a bomb) is theirs from
+// then on: talking to it and its reward are each player's own.
+const StateSyncDef sRollingGoron = {
+    .name = "Rolling Goron",
+    .actorId = ACTOR_EN_GO2,
+    .size = sizeof(EnGo2),
+    .match = [](Actor* actor) {
+        s16 type = actor->params & 0x1F;
+        return type == GORON_CITY_ROLLING_BIG || type == GORON_CITY_LINK || type == GORON_DMT_ROLLING_SMALL;
+    },
+    .actionOffset = offsetof(EnGo2, actionFunc),
+    .fightActions = { ACTION(EnGo2_GoronRollingBigContinueRolling), ACTION(EnGo2_ContinueRolling), ACTION(EnGo2_SlowRolling), ACTION(EnGo2_GroundRolling), ACTION(EnGo2_ReverseRolling) },
+    .skelAnimes = { offsetof(EnGo2, skelAnime) },
+    .fields = { FIELDS(EnGo2, reverse, unk_216), FIELD(EnGo2, unk_590), FIELD(Actor, shape.yOffset) },
+    .npc = true,
+    .sendEvery = 2,
+};
+
 // Cuccos. One a Link is holding is that game's own until it's thrown.
 const StateSyncDef sCucco = {
     .name = "Cucco",
@@ -4071,6 +4152,7 @@ const std::vector<const StateSyncDef*>& StateSyncDefs() {
         &sGohma,
         &sDekuBaba,
         &sCucco,
+        &sRollingGoron,
         &sBigOcto,
         &sPoeSister,
         &sFlareDancer,
@@ -4136,6 +4218,107 @@ const std::vector<const StateSyncDef*>& StateSyncDefs() {
     return defs;
 }
 
+// MARK: - Bombs
+
+// Other players' bombs, for show: a copy here follows theirs and blows up when theirs does. The copy hurts nobody and
+// breaks nothing: what their bomb breaks or hits is sent on its own, and it hurts other players only through the
+// room's PvP setting, on their own game.
+struct OwnBomb {
+    u16 id;
+    Vec3f pos;
+};
+struct BombMirror {
+    Actor* actor;
+    u32 lastFrame;
+};
+std::unordered_map<Actor*, OwnBomb> sOwnBombs;
+u16 sNextBombId = 1;
+std::vector<nlohmann::json> sBombsEnded; // [id, x, y, z, exploded]
+std::map<std::pair<uint32_t, u16>, BombMirror> sBombMirrors;
+std::unordered_set<Actor*> sMirrorBombActors;
+
+bool IsLiveBomb(Actor* actor) {
+    return (actor->id == ACTOR_EN_BOM && actor->params == BOMB_BODY) ||
+           (actor->id == ACTOR_EN_BOMBF && actor->params == BOMBFLOWER_BODY);
+}
+
+s16 BombTimer(Actor* actor) {
+    return actor->id == ACTOR_EN_BOM ? ((EnBom*)actor)->timer : ((EnBombf*)actor)->timer;
+}
+
+void BombEnded(OwnBomb& bomb, bool exploded) {
+    sBombsEnded.push_back({ bomb.id, bomb.pos.x, bomb.pos.y, bomb.pos.z, exploded });
+}
+
+void KillBombMirror(BombMirror& mirror, bool explode) {
+    Actor* actor = mirror.actor;
+    if (actor->update == nullptr) {
+        return;
+    }
+    if (explode) {
+        Vec3f pos = actor->world.pos;
+        pos.y += 10.0f;
+        Vec3f zero = { 0.0f, 0.0f, 0.0f };
+        Vec3f rise = { 0.0f, 0.1f, 0.0f };
+        EffectSsBomb2_SpawnLayered(gPlayState, &pos, &zero, &rise, 100, 19);
+        SoundSource_PlaySfxAtFixedWorldPos(gPlayState, &actor->world.pos, 40, NA_SE_IT_BOMB_EXPLOSION);
+    }
+    Actor_Kill(actor);
+}
+
+// Every frame: this game's lit bombs out, and other players' copies that stopped coming in taken away
+void UpdateBombs() {
+    if (gPlayState == nullptr || !IsEnabled() || !HasPeers()) {
+        return;
+    }
+    nlohmann::json live = nlohmann::json::array();
+    for (Actor* actor = gPlayState->actorCtx.actorLists[ACTORCAT_EXPLOSIVE].head; actor != nullptr; actor = actor->next) {
+        if (actor->update == nullptr || sMirrorBombActors.contains(actor)) {
+            continue;
+        }
+        auto it = sOwnBombs.find(actor);
+        if (IsLiveBomb(actor)) {
+            if (it == sOwnBombs.end()) {
+                it = sOwnBombs.emplace(actor, OwnBomb{ sNextBombId++, actor->world.pos }).first;
+                if (sNextBombId == 0) {
+                    sNextBombId = 1;
+                }
+            }
+            it->second.pos = actor->world.pos;
+            live.push_back({ it->second.id, actor->world.pos.x, actor->world.pos.y, actor->world.pos.z, BombTimer(actor) });
+        } else if (it != sOwnBombs.end()) {
+            // Blew up this frame
+            BombEnded(it->second, true);
+            sOwnBombs.erase(it);
+        }
+    }
+    if (!live.empty() || !sBombsEnded.empty()) {
+        nlohmann::json payload;
+        payload["type"] = BOMBS;
+        payload["live"] = live;
+        payload["ended"] = sBombsEnded;
+        SendToPeers(payload);
+        sBombsEnded.clear();
+    }
+    for (auto it = sBombMirrors.begin(); it != sBombMirrors.end();) {
+        if (it->second.actor->update == nullptr || sFrame - it->second.lastFrame > 20) {
+            KillBombMirror(it->second, false);
+            it = sBombMirrors.erase(it);
+        } else {
+            ++it;
+        }
+    }
+}
+
+void OnBombDestroy(Actor* actor) {
+    sMirrorBombActors.erase(actor);
+    auto it = sOwnBombs.find(actor);
+    if (it != sOwnBombs.end()) {
+        BombEnded(it->second, false);
+        sOwnBombs.erase(it);
+    }
+}
+
 // MARK: - Prop events
 
 // Things a Link does to a prop that its own code can't see on another game: pulling a grave, playing the Song of Time
@@ -4195,6 +4378,11 @@ void PropEventPostUpdate(Actor* actor, Key key) {
 
 } // namespace
 
+void KeepActorsNearPeersAwake() {
+    KeepActorsNearPeersAwakeHere();
+    UpdateBombs();
+}
+
 // MARK: - Hooks
 
 void Reset() {
@@ -4211,6 +4399,9 @@ void Reset() {
     sSynced.clear();
     sDerivedKeys.clear();
     sSpawnOwner.clear();
+    sOwnBombs.clear();
+    sBombsEnded.clear();
+    sBombMirrors.clear();
     sBreakableKeys.clear();
     sBreakableWasCut.clear();
     sGone.clear();
@@ -4552,6 +4743,10 @@ void HandlePacket_LightBallReturn(nlohmann::json& payload) {
 void CheckNewActor(Actor* actor, Key key);
 
 void OnShouldActorUpdate(Actor* actor, bool* should) {
+    if (actor->category == ACTORCAT_EXPLOSIVE && sMirrorBombActors.contains(actor)) {
+        *should = false;
+        return;
+    }
     if (IsGanonLightBall(actor)) {
         if (IsEnabled() && HasPeers() && !OwnsRoom(actor->room)) {
             LightBallFollowerPreUpdate((BossGanon*)actor, should);
@@ -4691,6 +4886,7 @@ void OnActorDestroy(Actor* actor) {
         sDebugBusy = nullptr;
     }
     sSeenActors.erase(actor);
+    OnBombDestroy(actor);
     sPropRemote.erase(actor);
     sTimeblockEffect.erase(actor);
     sSignParts.erase(actor);
@@ -4790,6 +4986,48 @@ void HandlePacket_ActorState(nlohmann::json& payload) {
         remote.worldRotY = entry[5].get<s16>();
         remote.health = entry[6].get<s16>();
         remote.frame = sFrame;
+    }
+}
+
+void HandlePacket_Bombs(nlohmann::json& payload) {
+    if (!IsForThisScene(payload)) {
+        return;
+    }
+    CheckScene();
+    uint32_t sender = payload.value("clientId", (uint32_t)0);
+    for (auto& bomb : payload.value("live", nlohmann::json::array())) {
+        if (!bomb.is_array() || bomb.size() < 5) {
+            continue;
+        }
+        std::pair<uint32_t, u16> id = { sender, bomb[0].get<u16>() };
+        Vec3f pos = { bomb[1].get<f32>(), bomb[2].get<f32>(), bomb[3].get<f32>() };
+        auto it = sBombMirrors.find(id);
+        if (it == sBombMirrors.end() || it->second.actor->update == nullptr) {
+            Actor* actor = Actor_Spawn(&gPlayState->actorCtx, gPlayState, ACTOR_EN_BOM, pos.x, pos.y, pos.z, 0, 0, 0,
+                                       BOMB_BODY);
+            if (actor == nullptr) {
+                continue;
+            }
+            sMirrorBombActors.insert(actor);
+            it = sBombMirrors.insert_or_assign(id, BombMirror{ actor, sFrame }).first;
+        }
+        EnBom* mirror = (EnBom*)it->second.actor;
+        mirror->actor.world.pos = pos;
+        mirror->timer = bomb[4].get<s16>();
+        // Its own update doesn't run (so nobody here can pick it up), so it flashes from here
+        mirror->flashIntensity = (mirror->timer < 30 && (sFrame & 2)) ? 140.0f : 0.0f;
+        it->second.lastFrame = sFrame;
+    }
+    for (auto& ended : payload.value("ended", nlohmann::json::array())) {
+        if (!ended.is_array() || ended.size() < 5) {
+            continue;
+        }
+        auto it = sBombMirrors.find({ sender, ended[0].get<u16>() });
+        if (it != sBombMirrors.end()) {
+            it->second.actor->world.pos = { ended[1].get<f32>(), ended[2].get<f32>(), ended[3].get<f32>() };
+            KillBombMirror(it->second, ended[4].get<bool>());
+            sBombMirrors.erase(it);
+        }
     }
 }
 

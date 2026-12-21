@@ -8,7 +8,10 @@ This is Ship of Harkinian 9.3.2 with Anchor co-op extended so that players in th
 - **Ganondorf's light ball**: one ball for everyone. He throws it at the nearest Link and returns it to whoever hit it back last; anyone can hit it back, and it can only stun him once. **Ganon** goes after the nearest Link.
 - **Bosses and mini-bosses**: all ten dungeon bosses plus Big Octo, the Poe Sisters, Flare Dancer, Iron Knuckles, Stalfos, Lizalfos, Dead Hand and Gerudo fighters. The fight is shared: same moves, same health, anyone's hits count, and the boss goes after the nearest Link. Each game fires its own copy of an attack at the same moment, aimed at its own Link, so a projectile can only hurt the Link on that screen. Each player sees the intro and death cutscene in their own game.
 - **Dark Link** copies whichever Link he's fighting, so each player fights their own; damage and the defeat are shared.
-- **Props**: push blocks, pots, bushes, rocks, wooden crates (small and large) and golden gauntlet blocks. Pulling a grave, cutting a sign and playing the Song of Time at a block happen for everyone. Cuccos wander and fly the same for everyone (one you're holding is yours until you throw it).
+- **Props**: push blocks, pots, bushes, rocks, wooden crates (small and large) and golden gauntlet blocks. Pulling a grave, cutting a sign and playing the Song of Time at a block happen for everyone. Cuccos wander and fly the same for everyone (one you're holding is yours until you throw it). Bombable and hammerable boulders break for everyone, and the rolling Gorons on Death Mountain and in Goron City roll the same for everyone.
+- **Bombs**: you see other players' bombs and bomb-flower bombs, and their explosions. Whether bombs (and swords) hurt other players is the room's PvP setting.
+- **Lit Deku sticks and torches**: you see a player's lit stick, and a torch anyone lights is lit for everyone.
+- **Death Mountain's falling rocks**: each game drops them around its own Link, and everyone sees and can be hit by all of them.
 - **Time of day**: the room owner's clock is everyone's clock. Sun's Song or sleeping at an inn changes it for everyone.
 - **Progress**: items, keys, flags, switches, torches and silver rupees, as stock Anchor does, plus merging saves instead of overwriting them.
 

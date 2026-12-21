@@ -174,6 +174,21 @@ void DummyPlayer_Update(Actor* actor, PlayState* play) {
         gSaveContext.equips.buttonItems[0] = originalButtonItem0;
     }
 
+    // A lit Deku stick: the flame at its tip, as Player_UpdateBurningDekuStick draws it
+    if (client.heldItemAction == PLAYER_IA_DEKU_STICK && client.unk_860 > 0) {
+        static Vec3f velocity = { 0.0f, 0.5f, 0.0f };
+        static Vec3f accel = { 0.0f, 0.5f, 0.0f };
+        static Color_RGBA8 prim = { 255, 255, 100, 255 };
+        static Color_RGBA8 env = { 255, 50, 0, 0 };
+        f32 scale = 1.0f;
+        if (client.unk_860 > 200) {
+            scale = (210 - client.unk_860) / 10.0f;
+        } else if (client.unk_860 < 20) {
+            scale = client.unk_860 / 20.0f;
+        }
+        func_8002836C(play, &player->meleeWeaponInfo[0].tip, &velocity, &accel, &prim, &env, scale * 200.0f, 0, 8);
+    }
+
     if (Anchor::Instance->roomState.pvpMode == 0 ||
         (Anchor::Instance->roomState.pvpMode == 1 &&
          client.teamId == CVarGetString(CVAR_REMOTE_ANCHOR("TeamId"), "default"))) {

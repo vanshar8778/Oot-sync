@@ -614,8 +614,8 @@ void Anchor::RegisterWorldSyncHooks() {
 
         auto before = sTorchLitTimer.find(&actor->actor);
         bool forced = sForced.erase(&actor->actor) > 0;
-        // Timed lighting only: a finished group sets its flag, which syncs by itself
-        if (before != sTorchLitTimer.end() && before->second == 0 && actor->litTimer > 0 && !forced &&
+        // Lit just now, timed or for good (a finished group also sets its flag, which syncs by itself)
+        if (before != sTorchLitTimer.end() && before->second == 0 && actor->litTimer != 0 && !forced &&
             AnchorActorSync::GetActorKey(&actor->actor, &key)) {
             SendPacket_WorldEvent(WORLD_EVENT_TORCH_LIT, key);
         }
