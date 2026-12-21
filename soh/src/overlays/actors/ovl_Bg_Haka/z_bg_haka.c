@@ -120,8 +120,10 @@ void BgHaka_Pull(BgHaka* this, PlayState* play) {
         if (this->dyna.actor.params == 1) {
             Sfx_PlaySfxCentered(NA_SE_SY_CORRECT_CHIME);
         } else if (GameInteractor_Should(VB_HAKA_SPAWN_POE, !IS_DAY && play->sceneNum == SCENE_GRAVEYARD, this, play)) {
-            Actor_Spawn(&play->actorCtx, play, ACTOR_EN_POH, this->dyna.actor.home.pos.x, this->dyna.actor.home.pos.y,
-                        this->dyna.actor.home.pos.z, 0, this->dyna.actor.shape.rot.y, 0, 1);
+            // Anchor co-op: as the grave's child, so every game's Poe from this grave gets the same ID
+            Actor_SpawnAsChild(&play->actorCtx, &this->dyna.actor, play, ACTOR_EN_POH, this->dyna.actor.home.pos.x,
+                               this->dyna.actor.home.pos.y, this->dyna.actor.home.pos.z, 0,
+                               this->dyna.actor.shape.rot.y, 0, 1);
         }
 
         // un tss un tss

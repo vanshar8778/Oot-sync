@@ -250,6 +250,15 @@ void EnKanban_Message(EnKanban* this, PlayState* play) {
     }
 }
 
+// Anchor co-op: a cut another player made, made here the same way on the sign's next update
+static Actor* sSyncCutSign = NULL;
+static s16 sSyncCut = -1;
+
+void EnKanban_SyncCut(Actor* thisx, s32 cutType) {
+    sSyncCutSign = thisx;
+    sSyncCut = cutType;
+}
+
 void EnKanban_Update(Actor* thisx, PlayState* play2) {
     u8 bounced = false;
     PlayState* play = play2;
@@ -274,7 +283,11 @@ void EnKanban_Update(Actor* thisx, PlayState* play2) {
             if (this->partFlags == 0xFFFF) {
                 EnKanban_Message(this, play);
             }
-            if ((this->invincibilityTimer == 0) && (this->collider.base.acFlags & AC_HIT)) {
+            if ((this->invincibilityTimer == 0) &&
+                ((this->collider.base.acFlags & AC_HIT) || sSyncCutSign == &this->actor)) {
+                s16 syncCut = sSyncCutSign == &this->actor ? sSyncCut : -1;
+
+                sSyncCutSign = NULL;
                 this->collider.base.acFlags &= ~AC_HIT;
                 this->invincibilityTimer = 6;
                 piece = (EnKanban*)Actor_SpawnAsChild(&play->actorCtx, &this->actor, play, ACTOR_EN_KANBAN,
@@ -286,12 +299,14 @@ void EnKanban_Update(Actor* thisx, PlayState* play2) {
                     s16 yawDiff = this->actor.yawTowardsPlayer - this->actor.shape.rot.y;
                     u8 i;
 
-                    if (hitItem->toucher.dmgFlags & 0x700) {
+                    if (syncCut >= 0) {
+                        this->cutType = syncCut;
+                    } else if (hitItem->toucher.dmgFlags & 0x700) {
                         this->cutType = sCutTypes[player->meleeWeaponAnimation];
                     } else {
                         this->cutType = CUT_POST;
                     }
-                    if (ABS(yawDiff) > 0x4000) {
+                    if (syncCut < 0 && ABS(yawDiff) > 0x4000) {
                         if (this->cutType == CUT_DIAG_R) {
                             this->cutType = CUT_DIAG_L;
                         } else if (this->cutType == CUT_VERT_L) {

@@ -93,7 +93,20 @@ void ObjTimeblock_SpawnDemoEffect(ObjTimeblock* this, PlayState* play) {
                 sSizeOptions[(this->dyna.actor.params >> 8) & 1].demoEffectParams);
 }
 
+// Anchor co-op: how another player's song left this block on their game (-1: no song from another player)
+static s8 sSyncFlagOn = -1;
+static s8 sSyncAltBit = -1;
+
 void ObjTimeblock_ToggleSwitchFlag(PlayState* play, s32 flag) {
+    if (sSyncFlagOn >= 0) {
+        if (sSyncFlagOn) {
+            Flags_SetSwitch(play, flag);
+        } else {
+            Flags_UnsetSwitch(play, flag);
+        }
+        sSyncFlagOn = -1;
+        return;
+    }
     if (Flags_GetSwitch(play, flag)) {
         Flags_UnsetSwitch(play, flag);
     } else {
@@ -202,6 +215,25 @@ s32 ObjTimeblock_WaitForSong(ObjTimeblock* this, PlayState* play) {
     return false;
 }
 
+s32 ObjTimeblock_SyncedSong(ObjTimeblock* this, PlayState* play) {
+    this->songObserverFunc = ObjTimeblock_WaitForOcarina;
+    return true;
+}
+
+// Anchor co-op: another player played the Song of Time here. Their switch flag and block state come along, so this
+// game ends up where theirs did instead of flipping again.
+s32 ObjTimeblock_SyncSong(Actor* thisx, s32 flagOn, s32 altBit) {
+    ObjTimeblock* this = (ObjTimeblock*)thisx;
+
+    if (this->demoEffectTimer > 0) {
+        return false;
+    }
+    sSyncFlagOn = flagOn;
+    sSyncAltBit = altBit;
+    this->songObserverFunc = ObjTimeblock_SyncedSong;
+    return true;
+}
+
 void ObjTimeblock_SetupDoNothing(ObjTimeblock* this) {
     this->actionFunc = ObjTimeblock_DoNothing;
 }
@@ -231,7 +263,12 @@ void ObjTimeblock_Normal(ObjTimeblock* this, PlayState* play) {
         this->demoEffectFirstPartTimer = 12;
 
         if (this->unk_177 == 0) {
-            this->dyna.actor.params ^= 0x8000;
+            if (sSyncAltBit >= 0) {
+                this->dyna.actor.params = (this->dyna.actor.params & ~0x8000) | (sSyncAltBit ? 0x8000 : 0);
+                sSyncAltBit = -1;
+            } else {
+                this->dyna.actor.params ^= 0x8000;
+            }
         } else {
             ObjTimeblock_ToggleSwitchFlag(play, this->dyna.actor.params & 0x3F);
         }

@@ -34,6 +34,13 @@ extern "C" {
 #include "src/overlays/actors/ovl_En_Vali/z_en_vali.h"
 #include "src/overlays/actors/ovl_En_Wf/z_en_wf.h"
 #include "src/overlays/actors/ovl_En_Dekubaba/z_en_dekubaba.h"
+#include "src/overlays/actors/ovl_En_Niw/z_en_niw.h"
+#include "src/overlays/actors/ovl_Bg_Haka/z_bg_haka.h"
+#include "src/overlays/actors/ovl_Obj_Kibako/z_obj_kibako.h"
+#include "src/overlays/actors/ovl_Obj_Kibako2/z_obj_kibako2.h"
+#include "src/overlays/actors/ovl_Bg_Heavy_Block/z_bg_heavy_block.h"
+#include "src/overlays/actors/ovl_Obj_Timeblock/z_obj_timeblock.h"
+#include "src/overlays/actors/ovl_En_Kanban/z_en_kanban.h"
 #include "src/overlays/actors/ovl_En_Bigokuta/z_en_bigokuta.h"
 #include "src/overlays/actors/ovl_En_Po_Sisters/z_en_po_sisters.h"
 #define this self
@@ -604,6 +611,29 @@ void EnFw_Run(EnFw* actor, PlayState* play);
 void EnFw_TurnToParentInitPos(EnFw* actor, PlayState* play);
 void EnFw_JumpToParentInitPos(EnFw* actor, PlayState* play);
 void EnTorch2_SyncDefeat(Actor* thisx, PlayState* play);
+void EnNiw_ResetAction(EnNiw* actor, PlayState* play);
+void func_80AB6324(EnNiw* actor, PlayState* play);
+void func_80AB63A8(EnNiw* actor, PlayState* play);
+void func_80AB6450(EnNiw* actor, PlayState* play);
+void func_80AB6570(EnNiw* actor, PlayState* play);
+void func_80AB6A38(EnNiw* actor, PlayState* play);
+void func_80AB6D08(EnNiw* actor, PlayState* play);
+void func_80AB6EB4(EnNiw* actor, PlayState* play);
+void func_80AB70F8(EnNiw* actor, PlayState* play);
+void func_80AB714C(EnNiw* actor, PlayState* play);
+void func_80AB7204(EnNiw* actor, PlayState* play);
+void func_80AB7290(EnNiw* actor, PlayState* play);
+void func_80AB7328(EnNiw* actor, PlayState* play);
+void BgHaka_IdleClosed(BgHaka* grave, PlayState* play);
+void BgHaka_IdleLockedClosed(BgHaka* grave, PlayState* play);
+void BgHaka_Pull(BgHaka* grave, PlayState* play);
+void ObjKibako_AirBreak(ObjKibako* crate, PlayState* play);
+void BgHeavyBlock_SpawnPieces(BgHeavyBlock* block, PlayState* play);
+void BgHeavyBlock_LiftedUp(BgHeavyBlock* block, PlayState* play);
+void BgHeavyBlock_Fly(BgHeavyBlock* block, PlayState* play);
+void BgHeavyBlock_Land(BgHeavyBlock* block, PlayState* play);
+s32 ObjTimeblock_SyncSong(Actor* thisx, s32 flagOn, s32 altBit);
+void EnKanban_SyncCut(Actor* thisx, s32 cutType);
 void EnDekubaba_Grow(EnDekubaba* baba, PlayState* play);
 void EnDekubaba_Retract(EnDekubaba* baba, PlayState* play);
 void EnDekubaba_DecideLunge(EnDekubaba* baba, PlayState* play);
@@ -752,6 +782,7 @@ static const std::string ACTOR_STATE = "ACTOR_STATE";
 static const std::string ACTOR_HEALTH = "ACTOR_HEALTH";
 static const std::string ACTOR_KILL = "ACTOR_KILL";
 static const std::string ACTOR_SPAWN = "ACTOR_SPAWN";
+static const std::string PROP_EVENT = "PROP_EVENT";
 static const std::string BLOCK_PUSH = "BLOCK_PUSH";
 static const std::string BLOCK_POS = "BLOCK_POS";
 static const std::string BOSS_STATE = "BOSS_STATE";
@@ -862,6 +893,7 @@ const DerivedKeyRule sDerivedKeyRules[] = {
     { ACTOR_OBJ_OSHIHIKI, ACTOR_OBJ_MAKEOSHIHIKI, nullptr }, // Push blocks
     { ACTOR_EN_BIGOKUTA, ACTOR_BG_BDAN_OBJECTS, nullptr },   // Big Octo, from its platform
     { ACTOR_EN_ANUBICE, ACTOR_EN_ANUBICE_TAG, nullptr },     // Anubis, from its trigger
+    { ACTOR_EN_POH, ACTOR_BG_HAKA, nullptr },                // The Poe that comes out of a pulled grave
 };
 
 void DeriveKey(Actor* actor) {
@@ -1440,7 +1472,17 @@ std::unordered_set<Actor*> sTakenHere;             // ...the ones this game's Li
 
 bool IsBreakable(Actor* actor) {
     return actor->id == ACTOR_OBJ_TSUBO || actor->id == ACTOR_EN_KUSA || actor->id == ACTOR_EN_ISHI ||
-           actor->id == ACTOR_BG_GANON_OTYUKA;
+           actor->id == ACTOR_BG_GANON_OTYUKA || actor->id == ACTOR_OBJ_KIBAKO || actor->id == ACTOR_OBJ_KIBAKO2 ||
+           actor->id == ACTOR_BG_HEAVY_BLOCK;
+}
+
+// A golden gauntlet block a Link has picked up (it stays that game's own, and goes from everyone else's)
+bool IsLiftedBlock(Actor* actor) {
+    if (actor->id != ACTOR_BG_HEAVY_BLOCK) {
+        return false;
+    }
+    BgHeavyBlockActionFunc action = ((BgHeavyBlock*)actor)->actionFunc;
+    return action == BgHeavyBlock_LiftedUp || action == BgHeavyBlock_Fly || action == BgHeavyBlock_Land;
 }
 
 // Cut (a bush that grows back) or falling (a floor tile): broken, but still there for a while
@@ -1460,6 +1502,11 @@ void SendBreak(Key key, bool cut, bool effect) {
 
 // What breaking it does on the breaker's game, less the drop
 void BreakHere(Actor* actor, bool cut, bool effect) {
+    if (actor->id == ACTOR_OBJ_KIBAKO2 && effect) {
+        // A big crate breaks by its own code, with what's inside it (sometimes a Gold Skulltula)
+        actor->home.rot.z = 1;
+        return;
+    }
     if (effect) {
         switch (actor->id) {
             case ACTOR_OBJ_TSUBO:
@@ -1469,6 +1516,14 @@ void BreakHere(Actor* actor, bool cut, bool effect) {
             case ACTOR_EN_KUSA:
                 EnKusa_SpawnFragments((EnKusa*)actor, gPlayState);
                 SoundSource_PlaySfxAtFixedWorldPos(gPlayState, &actor->world.pos, 20, NA_SE_EV_PLANT_BROKEN);
+                break;
+            case ACTOR_OBJ_KIBAKO:
+                ObjKibako_AirBreak((ObjKibako*)actor, gPlayState);
+                SoundSource_PlaySfxAtFixedWorldPos(gPlayState, &actor->world.pos, 20, NA_SE_EV_WOODBOX_BREAK);
+                break;
+            case ACTOR_BG_HEAVY_BLOCK:
+                BgHeavyBlock_SpawnPieces((BgHeavyBlock*)actor, gPlayState);
+                SoundSource_PlaySfxAtFixedWorldPos(gPlayState, &actor->world.pos, 30, NA_SE_EV_STONE_BOUND);
                 break;
             case ACTOR_EN_ISHI:
                 if ((actor->params & 1) == ROCK_LARGE) {
@@ -1513,7 +1568,7 @@ void BreakablePostUpdate(Actor* actor) {
         return;
     }
     Key key = it->second;
-    bool gone = actor->update == nullptr || actor->room == -1; // Broken, or picked up
+    bool gone = actor->update == nullptr || actor->room == -1 || IsLiftedBlock(actor); // Broken, or picked up
     if (gone && actor->id == ACTOR_BG_GANON_OTYUKA) {
         // A floor tile that has fallen, which it does on everyone's game
         sBreakableKeys.erase(it);
@@ -3381,6 +3436,19 @@ const StateSyncDef sDarkLink = {
     .targetsOwnLink = true,
 };
 
+// Cuccos. One a Link is holding is that game's own until it's thrown.
+const StateSyncDef sCucco = {
+    .name = "Cucco",
+    .actorId = ACTOR_EN_NIW,
+    .size = sizeof(EnNiw),
+    .actionOffset = offsetof(EnNiw, actionFunc),
+    .fightActions = { ACTION(EnNiw_ResetAction), ACTION(func_80AB6324), ACTION(func_80AB63A8), ACTION(func_80AB6450), ACTION(func_80AB6570), ACTION(func_80AB6A38), ACTION(func_80AB6D08), ACTION(func_80AB6EB4), ACTION(func_80AB70F8), ACTION(func_80AB714C), ACTION(func_80AB7204), ACTION(func_80AB7290), ACTION(func_80AB7328) },
+    .skelAnimes = { offsetof(EnNiw, skelAnime) },
+    .fields = { FIELDS(EnNiw, timer1, unk_308) },
+    .npc = true,
+    .sendEvery = 2,
+};
+
 // Which of its stem's hitboxes are on, and which push Link back
 std::vector<SyncField> DekuBabaColliderFields() {
     std::vector<SyncField> fields = { FIELD(EnDekubaba, collider.base.colType),
@@ -4002,6 +4070,7 @@ const std::vector<const StateSyncDef*>& StateSyncDefs() {
     static const std::vector<const StateSyncDef*> defs = {
         &sGohma,
         &sDekuBaba,
+        &sCucco,
         &sBigOcto,
         &sPoeSister,
         &sFlareDancer,
@@ -4065,6 +4134,63 @@ const std::vector<const StateSyncDef*>& StateSyncDefs() {
         &sFreezard,
     };
     return defs;
+}
+
+// MARK: - Prop events
+
+// Things a Link does to a prop that its own code can't see on another game: pulling a grave, playing the Song of Time
+// at a block, cutting a sign. Sent as they happen; each game then does the same to its own copy.
+std::unordered_set<Actor*> sPropRemote;                  // Doing what another player's did (so not sent back)
+std::unordered_map<Actor*, s16> sTimeblockEffect;        // Song of Time blocks: their effect timer last frame
+std::unordered_map<Actor*, u16> sSignParts;              // Signs: which parts were still on last frame
+std::unordered_set<Actor*> sGravesPulled;
+
+bool IsPropEventActor(Actor* actor) {
+    return actor->id == ACTOR_BG_HAKA || actor->id == ACTOR_OBJ_TIMEBLOCK ||
+           (actor->id == ACTOR_EN_KANBAN && actor->params != ENKANBAN_PIECE);
+}
+
+void SendPropEvent(Key key, const char* kind, nlohmann::json data) {
+    nlohmann::json payload;
+    payload["type"] = PROP_EVENT;
+    payload["key"] = key;
+    payload["kind"] = kind;
+    payload["data"] = data;
+    SendToPeers(payload);
+}
+
+void PropEventPostUpdate(Actor* actor, Key key) {
+    switch (actor->id) {
+        case ACTOR_BG_HAKA:
+            if (((BgHaka*)actor)->actionFunc == BgHaka_Pull && sGravesPulled.insert(actor).second &&
+                !sPropRemote.erase(actor)) {
+                SendPropEvent(key, "pull", nullptr);
+            }
+            break;
+        case ACTOR_OBJ_TIMEBLOCK: {
+            ObjTimeblock* block = (ObjTimeblock*)actor;
+            auto it = sTimeblockEffect.find(actor);
+            // The song just went off here: its effect timer starts over
+            if (it != sTimeblockEffect.end() && block->demoEffectTimer > it->second && !sPropRemote.erase(actor)) {
+                s32 flag = actor->params & 0x3F;
+                SendPropEvent(key, "song",
+                              { { "flag", Flags_GetSwitch(gPlayState, flag) ? 1 : 0 }, { "alt", (actor->params >> 15) & 1 } });
+            }
+            sTimeblockEffect[actor] = block->demoEffectTimer;
+            break;
+        }
+        case ACTOR_EN_KANBAN: {
+            EnKanban* sign = (EnKanban*)actor;
+            auto it = sSignParts.find(actor);
+            // A cut takes parts off (they all come back when everyone's far away, on each game by itself)
+            if (it != sSignParts.end() && (sign->partFlags & ~it->second) == 0 && sign->partFlags != it->second &&
+                !sPropRemote.erase(actor)) {
+                SendPropEvent(key, "cut", { { "cut", sign->cutType } });
+            }
+            sSignParts[actor] = sign->partFlags;
+            break;
+        }
+    }
 }
 
 } // namespace
@@ -4467,6 +4593,13 @@ void OnShouldActorUpdate(Actor* actor, bool* should) {
 }
 
 void OnActorUpdate(Actor* actor) {
+    if (IsPropEventActor(actor)) {
+        Key key;
+        if (IsEnabled() && HasPeers() && GetKey(actor, &key)) {
+            PropEventPostUpdate(actor, key);
+        }
+        return;
+    }
     if (IsGanonLightBall(actor)) {
         if (IsEnabled() && HasPeers() && OwnsRoom(actor->room)) {
             LightBallOwnerPostUpdate((BossGanon*)actor);
@@ -4558,6 +4691,10 @@ void OnActorDestroy(Actor* actor) {
         sDebugBusy = nullptr;
     }
     sSeenActors.erase(actor);
+    sPropRemote.erase(actor);
+    sTimeblockEffect.erase(actor);
+    sSignParts.erase(actor);
+    sGravesPulled.erase(actor);
     OnSpawnedDestroy(actor);
     sDerivedKeys.erase(actor);
     sBreakableKeys.erase(actor);
@@ -4653,6 +4790,37 @@ void HandlePacket_ActorState(nlohmann::json& payload) {
         remote.worldRotY = entry[5].get<s16>();
         remote.health = entry[6].get<s16>();
         remote.frame = sFrame;
+    }
+}
+
+void HandlePacket_PropEvent(nlohmann::json& payload) {
+    if (!IsForThisScene(payload) || !payload.contains("key") || !payload.contains("kind")) {
+        return;
+    }
+    CheckScene();
+    Actor* actor = FindActor(payload["key"].get<Key>());
+    if (actor == nullptr || actor->update == nullptr || !IsPropEventActor(actor)) {
+        return;
+    }
+    std::string kind = payload["kind"].get<std::string>();
+    nlohmann::json& data = payload["data"];
+    if (kind == "pull" && actor->id == ACTOR_BG_HAKA) {
+        BgHaka* grave = (BgHaka*)actor;
+        if (grave->actionFunc == BgHaka_IdleClosed || grave->actionFunc == BgHaka_IdleLockedClosed) {
+            actor->world.rot.y = actor->shape.rot.y + 0x8000;
+            grave->actionFunc = BgHaka_Pull;
+            sPropRemote.insert(actor);
+        }
+    } else if (kind == "song" && actor->id == ACTOR_OBJ_TIMEBLOCK && data.is_object()) {
+        if (ObjTimeblock_SyncSong(actor, data.value("flag", 0), data.value("alt", 0))) {
+            sPropRemote.insert(actor);
+        }
+    } else if (kind == "cut" && actor->id == ACTOR_EN_KANBAN && data.is_object()) {
+        s32 cut = data.value("cut", -1);
+        if (cut >= 0 && cut < 16) {
+            EnKanban_SyncCut(actor, cut);
+            sPropRemote.insert(actor);
+        }
     }
 }
 
