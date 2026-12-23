@@ -126,6 +126,25 @@ void BgMenkuriEye_Update(Actor* thisx, PlayState* play) {
     Actor_SetFocus(&this->actor, 0.0f);
 }
 
+// Anchor co-op: another player shot this eye, so it counts here too
+void BgMenkuriEye_SyncShot(Actor* thisx, PlayState* play) {
+    BgMenkuriEye* this = (BgMenkuriEye*)thisx;
+
+    if (Flags_GetSwitch(play, this->actor.params)) {
+        return;
+    }
+    if (this->framesUntilDisable == -1) {
+        Audio_PlayActorSound2(&this->actor, NA_SE_EN_AMOS_DAMAGE);
+        sNumEyesShot += 1;
+        sNumEyesShot = CLAMP_MAX(sNumEyesShot, 4);
+    }
+    this->framesUntilDisable = 416;
+    if (sNumEyesShot == 4) {
+        Flags_SetSwitch(play, this->actor.params);
+        Sfx_PlaySfxCentered(NA_SE_SY_CORRECT_CHIME);
+    }
+}
+
 void BgMenkuriEye_Draw(Actor* thisx, PlayState* play) {
     BgMenkuriEye* this = (BgMenkuriEye*)thisx;
     s32 pad;

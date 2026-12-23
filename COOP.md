@@ -13,6 +13,9 @@ This is Ship of Harkinian 9.3.2 with Anchor co-op extended so that players in th
 - **Lit Deku sticks and torches**: you see a player's lit stick, and a torch anyone lights is lit for everyone.
 - **Fire Temple**: the lava platforms, Flare Dancer's elevator, the hookshot lift, the chasing fire wall, the spinning and timed fire statues, and the big statue you push. Walk-up fire statues show their flames for whoever sets them off. Hammer totems, hammer pillars and steps, and bombable walls go down for everyone.
 - **Water Temple**: the water level, Spikes, and bombable walls. Moving platforms and gates follow the water level and switches, which are shared.
+- **Locked doors**: a door someone unlocks is unlocked for everyone (the key comes off everyone's shared count once).
+- **Gerudo Training Ground**: the eye statues (shots from different players add up), the spinning floor, the locked doors in the maze.
+- **Other dungeons**: moving and dropping platforms, elevators and lifts (Deku Tree, Dodongo's Cavern, Jabu-Jabu, Forest, Shadow, Spirit, Ganon's Castle), the Shadow Temple's boat, scythes, guillotines and invisible platforms, the Spirit Temple's rolling boulder, sliding walls and sun mirrors, pushed ice blocks, the Forest Temple's spinning walls. Webs, red ice, bombable rocks, Dodongo's Cavern's stairs, the Spirit Temple's statue face and skull walls go for everyone when one player clears them.
 - **Death Mountain's falling rocks**: each game drops them around its own Link, and everyone sees and can be hit by all of them.
 - **Time of day**: the room owner's clock is everyone's clock. Sun's Song or sleeping at an inn changes it for everyone.
 - **Progress**: items, keys, flags, switches, torches and silver rupees, as stock Anchor does, plus merging saves instead of overwriting them.

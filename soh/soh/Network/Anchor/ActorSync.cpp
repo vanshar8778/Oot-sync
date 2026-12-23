@@ -35,6 +35,34 @@ extern "C" {
 #include "src/overlays/actors/ovl_En_Wf/z_en_wf.h"
 #include "src/overlays/actors/ovl_En_Dekubaba/z_en_dekubaba.h"
 #include "src/overlays/actors/ovl_En_Niw/z_en_niw.h"
+#include "src/overlays/actors/ovl_Bg_Ydan_Hasi/z_bg_ydan_hasi.h"
+#include "src/overlays/actors/ovl_Bg_Ydan_Maruta/z_bg_ydan_maruta.h"
+#include "src/overlays/actors/ovl_Bg_Ddan_Jd/z_bg_ddan_jd.h"
+#include "src/overlays/actors/ovl_Bg_Bdan_Objects/z_bg_bdan_objects.h"
+#include "src/overlays/actors/ovl_Bg_Mori_Elevator/z_bg_mori_elevator.h"
+#include "src/overlays/actors/ovl_Bg_Mori_Hashira4/z_bg_mori_hashira4.h"
+#include "src/overlays/actors/ovl_Bg_Mori_Bigst/z_bg_mori_bigst.h"
+#include "src/overlays/actors/ovl_Bg_Haka_Ship/z_bg_haka_ship.h"
+#include "src/overlays/actors/ovl_Bg_Haka_Sgami/z_bg_haka_sgami.h"
+#include "src/overlays/actors/ovl_Bg_Haka_Trap/z_bg_haka_trap.h"
+#include "src/overlays/actors/ovl_Bg_Haka_MeganeBG/z_bg_haka_meganebg.h"
+#include "src/overlays/actors/ovl_Bg_Jya_1flift/z_bg_jya_1flift.h"
+#include "src/overlays/actors/ovl_Bg_Jya_Lift/z_bg_jya_lift.h"
+#include "src/overlays/actors/ovl_Bg_Jya_Goroiwa/z_bg_jya_goroiwa.h"
+#include "src/overlays/actors/ovl_Bg_Jya_Zurerukabe/z_bg_jya_zurerukabe.h"
+#include "src/overlays/actors/ovl_Bg_Gnd_Firemeiro/z_bg_gnd_firemeiro.h"
+#include "src/overlays/actors/ovl_Obj_Lift/z_obj_lift.h"
+#include "src/overlays/actors/ovl_Obj_Elevator/z_obj_elevator.h"
+#include "src/overlays/actors/ovl_Door_Shutter/z_door_shutter.h"
+#include "src/overlays/actors/ovl_En_Door/z_en_door.h"
+#include "src/overlays/actors/ovl_Bg_Ice_Shelter/z_bg_ice_shelter.h"
+#include "src/overlays/actors/ovl_Bg_Haka_Zou/z_bg_haka_zou.h"
+#include "src/overlays/actors/ovl_Bg_Jya_Bombiwa/z_bg_jya_bombiwa.h"
+#include "src/overlays/actors/ovl_Bg_Jya_Bombchuiwa/z_bg_jya_bombchuiwa.h"
+#include "src/overlays/actors/ovl_Bg_Jya_Megami/z_bg_jya_megami.h"
+#include "src/overlays/actors/ovl_Bg_Ydan_Sp/z_bg_ydan_sp.h"
+#include "src/overlays/actors/ovl_Bg_Ddan_Kd/z_bg_ddan_kd.h"
+#include "src/overlays/actors/ovl_Bg_Menkuri_Eye/z_bg_menkuri_eye.h"
 #include "src/overlays/actors/ovl_Bg_Hidan_Sima/z_bg_hidan_sima.h"
 #include "src/overlays/actors/ovl_Bg_Hidan_Syoku/z_bg_hidan_syoku.h"
 #include "src/overlays/actors/ovl_Bg_Hidan_Fslift/z_bg_hidan_fslift.h"
@@ -654,6 +682,86 @@ void BgHeavyBlock_Fly(BgHeavyBlock* block, PlayState* play);
 void BgHeavyBlock_Land(BgHeavyBlock* block, PlayState* play);
 s32 ObjTimeblock_SyncSong(Actor* thisx, s32 flagOn, s32 altBit);
 void EnKanban_SyncCut(Actor* thisx, s32 cutType);
+void BgYdanHasi_DecWaterTimer(BgYdanHasi* prop, PlayState* play);
+void BgYdanHasi_InitWater(BgYdanHasi* prop, PlayState* play);
+void BgYdanHasi_MoveWater(BgYdanHasi* prop, PlayState* play);
+void BgYdanHasi_SetupThreeBlocks(BgYdanHasi* prop, PlayState* play);
+void BgYdanHasi_UpdateFloatingBlock(BgYdanHasi* prop, PlayState* play);
+void BgYdanHasi_UpdateThreeBlocks(BgYdanHasi* prop, PlayState* play);
+void BgYdanMaruta_DoNothing(BgYdanMaruta* prop, PlayState* play);
+void func_808BEFF4(BgYdanMaruta* prop, PlayState* play);
+void func_808BF078(BgYdanMaruta* prop, PlayState* play);
+void func_808BF108(BgYdanMaruta* prop, PlayState* play);
+void func_808BF1EC(BgYdanMaruta* prop, PlayState* play);
+void BgDdanJd_Idle(BgDdanJd* prop, PlayState* play);
+void BgDdanJd_Move(BgDdanJd* prop, PlayState* play);
+void BgBdanObjects_ElevatorOscillate(BgBdanObjects* prop, PlayState* play);
+void BgMoriElevator_MoveAboveGround(BgMoriElevator* prop, PlayState* play);
+void BgMoriElevator_MoveIntoGround(BgMoriElevator* prop, PlayState* play);
+void BgMoriElevator_SetPosition(BgMoriElevator* prop, PlayState* play);
+void BgMoriElevator_WaitAfterInit(BgMoriElevator* prop, PlayState* play);
+void func_808A2008(BgMoriElevator* prop, PlayState* play);
+void BgMoriHashira4_GateOpen(BgMoriHashira4* prop, PlayState* play);
+void BgMoriHashira4_GateWait(BgMoriHashira4* prop, PlayState* play);
+void BgMoriHashira4_PillarsRotate(BgMoriHashira4* prop, PlayState* play);
+void BgMoriBigst_Fall(BgMoriBigst* prop, PlayState* play);
+void BgMoriBigst_Landing(BgMoriBigst* prop, PlayState* play);
+void BgMoriBigst_StalfosFight(BgMoriBigst* prop, PlayState* play);
+void BgMoriBigst_StalfosPairFight(BgMoriBigst* prop, PlayState* play);
+void BgHakaShip_ChildUpdatePosition(BgHakaShip* prop, PlayState* play);
+void BgHakaShip_CrashFall(BgHakaShip* prop, PlayState* play);
+void BgHakaShip_CrashShake(BgHakaShip* prop, PlayState* play);
+void BgHakaShip_CutsceneStationary(BgHakaShip* prop, PlayState* play);
+void BgHakaShip_Move(BgHakaShip* prop, PlayState* play);
+void BgHakaShip_SetupCrash(BgHakaShip* prop, PlayState* play);
+void BgHakaShip_WaitForSong(BgHakaShip* prop, PlayState* play);
+void BgHakaSgami_SetupSpin(BgHakaSgami* prop, PlayState* play);
+void BgHakaSgami_Spin(BgHakaSgami* prop, PlayState* play);
+void BgHakaTrap_FanBlade_Idle(BgHakaTrap* prop, PlayState* play);
+void BgHakaTrap_FireBarrier_Idle(BgHakaTrap* prop, PlayState* play);
+void BgHakaTrap_FireBarrier_UpdateLayout(BgHakaTrap* prop, PlayState* play);
+void BgHakaTrap_Guillotine_Fall(BgHakaTrap* prop, PlayState* play);
+void BgHakaTrap_Guillotine_Lift(BgHakaTrap* prop, PlayState* play);
+void BgHakaTrap_SpikedCrusher_Fall(BgHakaTrap* prop, PlayState* play);
+void BgHakaTrap_SpikedCrusher_Lift(BgHakaTrap* prop, PlayState* play);
+void BgHakaMeganeBG_DoNothing(BgHakaMeganeBG* prop, PlayState* play);
+void BgHakaMeganeBG_ElevatorPlatform_Drop(BgHakaMeganeBG* prop, PlayState* play);
+void BgHakaMeganeBG_ElevatorPlatform_Raise(BgHakaMeganeBG* prop, PlayState* play);
+void BgHakaMeganeBG_Gate_Open(BgHakaMeganeBG* prop, PlayState* play);
+void BgHakaMeganeBG_Gate_WaitForSwitchFlag(BgHakaMeganeBG* prop, PlayState* play);
+void BgHakaMeganeBG_HiddenMovingPlatform_Idle(BgHakaMeganeBG* prop, PlayState* play);
+void BgHakaMeganeBG_HiddenMovingPlatform_Move(BgHakaMeganeBG* prop, PlayState* play);
+void BgHakaMeganeBG_RotatingPlatform_Spin(BgHakaMeganeBG* prop, PlayState* play);
+void BgJya1flift_DelayMove(BgJya1flift* prop, PlayState* play);
+void BgJya1flift_DoNothing(BgJya1flift* prop, PlayState* play);
+void BgJya1flift_Move(BgJya1flift* prop, PlayState* play);
+void BgJya1flift_WaitForSwitch(BgJya1flift* prop, PlayState* play);
+void BgJyaLift_DelayMove(BgJyaLift* prop, PlayState* play);
+void BgJyaLift_Move(BgJyaLift* prop, PlayState* play);
+void BgJyaGoroiwa_Move(BgJyaGoroiwa* prop, PlayState* play);
+void BgJyaGoroiwa_Wait(BgJyaGoroiwa* prop, PlayState* play);
+void func_8089B7C4(BgJyaZurerukabe* prop, PlayState* play);
+void func_8089B870(BgJyaZurerukabe* prop, PlayState* play);
+void BgGndFiremeiro_Rise(BgGndFiremeiro* prop, PlayState* play);
+void BgGndFiremeiro_Shake(BgGndFiremeiro* prop, PlayState* play);
+void BgGndFiremeiro_Sink(BgGndFiremeiro* prop, PlayState* play);
+void ObjLift_Fall(ObjLift* prop, PlayState* play);
+void ObjLift_Shake(ObjLift* prop, PlayState* play);
+void ObjLift_Wait(ObjLift* prop, PlayState* play);
+void func_80B92C80(ObjElevator* prop, PlayState* play);
+void func_80B92D44(ObjElevator* prop, PlayState* play);
+void DoorShutter_Idle(DoorShutter* door, PlayState* play);
+void EnDoor_Idle(EnDoor* door, PlayState* play);
+void BgIceShelter_Idle(BgIceShelter* ice, PlayState* play);
+void BgIceShelter_SetupMelt(BgIceShelter* ice);
+void BgHakaZou_WaitForHit(BgHakaZou* statue, PlayState* play);
+void BgJyaBombchuiwa_WaitForExplosion(BgJyaBombchuiwa* rock, PlayState* play);
+void BgJyaMegami_DetectLight(BgJyaMegami* face, PlayState* play);
+void BgYdanSp_FloorWebIdle(BgYdanSp* web, PlayState* play);
+void BgYdanSp_BurnWeb(BgYdanSp* web, PlayState* play);
+void BgDdanKd_CheckForExplosions(BgDdanKd* stairs, PlayState* play);
+void BgDdanKd_LowerStairs(BgDdanKd* stairs, PlayState* play);
+void BgMenkuriEye_SyncShot(Actor* thisx, PlayState* play);
 void func_8088E518(BgHidanSima* platform, PlayState* play);
 void func_8088E5D0(BgHidanSima* platform, PlayState* play);
 void func_8088E6D0(BgHidanSima* platform, PlayState* play);
@@ -3639,6 +3747,240 @@ const StateSyncDef sFireTempleStatue = {
     .sendEvery = 10,
 };
 
+// MARK: Other dungeons
+
+// Deku Tree: the water and the platforms in the big room
+const StateSyncDef sBgYdanHasi = {
+    .name = "BgYdanHasi",
+    .actorId = ACTOR_BG_YDAN_HASI,
+    .size = sizeof(BgYdanHasi),
+    .actionOffset = offsetof(BgYdanHasi, actionFunc),
+    .fightActions = { ACTION(BgYdanHasi_DecWaterTimer), ACTION(BgYdanHasi_InitWater), ACTION(BgYdanHasi_MoveWater), ACTION(BgYdanHasi_SetupThreeBlocks), ACTION(BgYdanHasi_UpdateFloatingBlock), ACTION(BgYdanHasi_UpdateThreeBlocks) },
+    .isFighting = [](Actor* actor) { return NotRiddenHere(actor) && ActionIndex(actor, sBgYdanHasi) >= 0; },
+    .fields = { FIELDS(BgYdanHasi, type, timer) },
+    .npc = true,
+    .sendEvery = 2,
+};
+
+// Deku Tree: the spinning spiked logs and the ladder that drops
+const StateSyncDef sBgYdanMaruta = {
+    .name = "BgYdanMaruta",
+    .actorId = ACTOR_BG_YDAN_MARUTA,
+    .size = sizeof(BgYdanMaruta),
+    .actionOffset = offsetof(BgYdanMaruta, actionFunc),
+    .fightActions = { ACTION(BgYdanMaruta_DoNothing), ACTION(func_808BEFF4), ACTION(func_808BF078), ACTION(func_808BF108), ACTION(func_808BF1EC) },
+    .isFighting = [](Actor* actor) { return NotRiddenHere(actor) && ActionIndex(actor, sBgYdanMaruta) >= 0; },
+    .fields = { FIELDS(BgYdanMaruta, switchFlag, unk_16A) },
+    .npc = true,
+    .sendEvery = 2,
+};
+
+// Dodongo's Cavern: the pillar that rises and falls
+const StateSyncDef sBgDdanJd = {
+    .name = "BgDdanJd",
+    .actorId = ACTOR_BG_DDAN_JD,
+    .size = sizeof(BgDdanJd),
+    .actionOffset = offsetof(BgDdanJd, actionFunc),
+    .fightActions = { ACTION(BgDdanJd_Idle), ACTION(BgDdanJd_Move) },
+    .isFighting = [](Actor* actor) { return NotRiddenHere(actor) && ActionIndex(actor, sBgDdanJd) >= 0; },
+    .fields = { FIELDS(BgDdanJd, state, targetY) },
+    .npc = true,
+    .sendEvery = 2,
+};
+
+// Jabu-Jabu: the elevator that goes up and down by itself
+const StateSyncDef sBgBdanObjects = {
+    .name = "BgBdanObjects",
+    .actorId = ACTOR_BG_BDAN_OBJECTS,
+    .size = sizeof(BgBdanObjects),
+    .actionOffset = offsetof(BgBdanObjects, actionFunc),
+    .fightActions = { ACTION(BgBdanObjects_ElevatorOscillate) },
+    .isFighting = [](Actor* actor) { return NotRiddenHere(actor) && ActionIndex(actor, sBgBdanObjects) >= 0; },
+    .fields = { FIELD(BgBdanObjects, timer) },
+    .npc = true,
+    .sendEvery = 2,
+};
+
+// Forest Temple: the elevator
+const StateSyncDef sBgMoriElevator = {
+    .name = "BgMoriElevator",
+    .actorId = ACTOR_BG_MORI_ELEVATOR,
+    .size = sizeof(BgMoriElevator),
+    .actionOffset = offsetof(BgMoriElevator, actionFunc),
+    .fightActions = { ACTION(BgMoriElevator_MoveAboveGround), ACTION(BgMoriElevator_MoveIntoGround), ACTION(BgMoriElevator_SetPosition), ACTION(BgMoriElevator_WaitAfterInit), ACTION(func_808A2008) },
+    .isFighting = [](Actor* actor) { return NotRiddenHere(actor) && ActionIndex(actor, sBgMoriElevator) >= 0; },
+    .fields = { FIELD(BgMoriElevator, targetY), FIELD(BgMoriElevator, unk_172) },
+    .npc = true,
+    .sendEvery = 2,
+};
+
+// Forest Temple: the spinning pillars
+const StateSyncDef sBgMoriHashira4 = {
+    .name = "BgMoriHashira4",
+    .actorId = ACTOR_BG_MORI_HASHIRA4,
+    .size = sizeof(BgMoriHashira4),
+    .actionOffset = offsetof(BgMoriHashira4, actionFunc),
+    .fightActions = { ACTION(BgMoriHashira4_GateOpen), ACTION(BgMoriHashira4_GateWait), ACTION(BgMoriHashira4_PillarsRotate) },
+    .isFighting = [](Actor* actor) { return NotRiddenHere(actor) && ActionIndex(actor, sBgMoriHashira4) >= 0; },
+    .fields = { FIELD(BgMoriHashira4, gateTimer) },
+    .npc = true,
+    .sendEvery = 2,
+};
+
+// Forest Temple: the big platform that falls before the Stalfos fight
+const StateSyncDef sBgMoriBigst = {
+    .name = "BgMoriBigst",
+    .actorId = ACTOR_BG_MORI_BIGST,
+    .size = sizeof(BgMoriBigst),
+    .actionOffset = offsetof(BgMoriBigst, actionFunc),
+    .fightActions = { ACTION(BgMoriBigst_Fall), ACTION(BgMoriBigst_Landing), ACTION(BgMoriBigst_StalfosFight), ACTION(BgMoriBigst_StalfosPairFight) },
+    .isFighting = [](Actor* actor) { return NotRiddenHere(actor) && ActionIndex(actor, sBgMoriBigst) >= 0; },
+    .fields = { FIELD(BgMoriBigst, waitTimer) },
+    .npc = true,
+    .sendEvery = 2,
+};
+
+// Shadow Temple: the boat
+const StateSyncDef sBgHakaShip = {
+    .name = "BgHakaShip",
+    .actorId = ACTOR_BG_HAKA_SHIP,
+    .size = sizeof(BgHakaShip),
+    .actionOffset = offsetof(BgHakaShip, actionFunc),
+    .fightActions = { ACTION(BgHakaShip_ChildUpdatePosition), ACTION(BgHakaShip_CrashFall), ACTION(BgHakaShip_CrashShake), ACTION(BgHakaShip_CutsceneStationary), ACTION(BgHakaShip_Move), ACTION(BgHakaShip_SetupCrash), ACTION(BgHakaShip_WaitForSong) },
+    .isFighting = [](Actor* actor) { return NotRiddenHere(actor) && ActionIndex(actor, sBgHakaShip) >= 0; },
+    .fields = { FIELDS(BgHakaShip, counter, yOffset) },
+    .npc = true,
+    .sendEvery = 2,
+};
+
+// Shadow Temple: the spinning scythes
+const StateSyncDef sBgHakaSgami = {
+    .name = "BgHakaSgami",
+    .actorId = ACTOR_BG_HAKA_SGAMI,
+    .size = sizeof(BgHakaSgami),
+    .actionOffset = offsetof(BgHakaSgami, actionFunc),
+    .fightActions = { ACTION(BgHakaSgami_SetupSpin), ACTION(BgHakaSgami_Spin) },
+    .fields = { FIELDS(BgHakaSgami, unk_151, timer) },
+    .npc = true,
+    .sendEvery = 2,
+};
+
+// Shadow Temple and Bottom of the Well: guillotines, spiked crushers, fans and fire walls (the spiked walls that close in on a Link are each game's own)
+const StateSyncDef sBgHakaTrap = {
+    .name = "BgHakaTrap",
+    .actorId = ACTOR_BG_HAKA_TRAP,
+    .size = sizeof(BgHakaTrap),
+    .actionOffset = offsetof(BgHakaTrap, actionFunc),
+    .fightActions = { ACTION(BgHakaTrap_FanBlade_Idle), ACTION(BgHakaTrap_FireBarrier_Idle), ACTION(BgHakaTrap_FireBarrier_UpdateLayout), ACTION(BgHakaTrap_Guillotine_Fall), ACTION(BgHakaTrap_Guillotine_Lift), ACTION(BgHakaTrap_SpikedCrusher_Fall), ACTION(BgHakaTrap_SpikedCrusher_Lift) },
+    .isFighting = [](Actor* actor) { return NotRiddenHere(actor) && ActionIndex(actor, sBgHakaTrap) >= 0; },
+    .fields = { FIELDS(BgHakaTrap, timer, unk_16A) },
+    .npc = true,
+    .sendEvery = 2,
+};
+
+// Shadow Temple: invisible moving and spinning platforms, the elevator platform
+const StateSyncDef sBgHakaMeganeBG = {
+    .name = "BgHakaMeganeBG",
+    .actorId = ACTOR_BG_HAKA_MEGANEBG,
+    .size = sizeof(BgHakaMeganeBG),
+    .actionOffset = offsetof(BgHakaMeganeBG, actionFunc),
+    .fightActions = { ACTION(BgHakaMeganeBG_DoNothing), ACTION(BgHakaMeganeBG_ElevatorPlatform_Drop), ACTION(BgHakaMeganeBG_ElevatorPlatform_Raise), ACTION(BgHakaMeganeBG_Gate_Open), ACTION(BgHakaMeganeBG_Gate_WaitForSwitchFlag), ACTION(BgHakaMeganeBG_HiddenMovingPlatform_Idle), ACTION(BgHakaMeganeBG_HiddenMovingPlatform_Move), ACTION(BgHakaMeganeBG_RotatingPlatform_Spin) },
+    .isFighting = [](Actor* actor) { return NotRiddenHere(actor) && ActionIndex(actor, sBgHakaMeganeBG) >= 0; },
+    .fields = { FIELD(BgHakaMeganeBG, timer) },
+    .npc = true,
+    .sendEvery = 2,
+};
+
+// Spirit Temple: the lift on the first floor
+const StateSyncDef sBgJya1flift = {
+    .name = "BgJya1flift",
+    .actorId = ACTOR_BG_JYA_1FLIFT,
+    .size = sizeof(BgJya1flift),
+    .actionOffset = offsetof(BgJya1flift, actionFunc),
+    .fightActions = { ACTION(BgJya1flift_DelayMove), ACTION(BgJya1flift_DoNothing), ACTION(BgJya1flift_Move), ACTION(BgJya1flift_WaitForSwitch) },
+    .isFighting = [](Actor* actor) { return NotRiddenHere(actor) && ActionIndex(actor, sBgJya1flift) >= 0; },
+    .fields = { FIELDS(BgJya1flift, moveDelay, isMovingDown) },
+    .npc = true,
+    .sendEvery = 2,
+};
+
+// Spirit Temple: the big elevator
+const StateSyncDef sBgJyaLift = {
+    .name = "BgJyaLift",
+    .actorId = ACTOR_BG_JYA_LIFT,
+    .size = sizeof(BgJyaLift),
+    .actionOffset = offsetof(BgJyaLift, actionFunc),
+    .fightActions = { ACTION(BgJyaLift_DelayMove), ACTION(BgJyaLift_Move) },
+    .isFighting = [](Actor* actor) { return NotRiddenHere(actor) && ActionIndex(actor, sBgJyaLift) >= 0; },
+    .fields = { FIELD(BgJyaLift, moveDelay) },
+    .npc = true,
+    .sendEvery = 2,
+};
+
+// Spirit Temple: the rolling boulder
+const StateSyncDef sBgJyaGoroiwa = {
+    .name = "BgJyaGoroiwa",
+    .actorId = ACTOR_BG_JYA_GOROIWA,
+    .size = sizeof(BgJyaGoroiwa),
+    .actionOffset = offsetof(BgJyaGoroiwa, actionFunc),
+    .fightActions = { ACTION(BgJyaGoroiwa_Move), ACTION(BgJyaGoroiwa_Wait) },
+    .fields = { FIELD(BgJyaGoroiwa, speedFactor), FIELDS(BgJyaGoroiwa, waitTimer, yOffsetSpeed) },
+    .npc = true,
+    .sendEvery = 2,
+};
+
+// Spirit Temple: the sliding walls you climb
+const StateSyncDef sBgJyaZurerukabe = {
+    .name = "BgJyaZurerukabe",
+    .actorId = ACTOR_BG_JYA_ZURERUKABE,
+    .size = sizeof(BgJyaZurerukabe),
+    .actionOffset = offsetof(BgJyaZurerukabe, actionFunc),
+    .fightActions = { ACTION(func_8089B7C4), ACTION(func_8089B870) },
+    .isFighting = [](Actor* actor) { return NotRiddenHere(actor) && ActionIndex(actor, sBgJyaZurerukabe) >= 0; },
+    .fields = { FIELDS(BgJyaZurerukabe, unk_168, unk_16E) },
+    .npc = true,
+    .sendEvery = 2,
+};
+
+// Ganon's Castle fire trial: the platforms that sink
+const StateSyncDef sBgGndFiremeiro = {
+    .name = "BgGndFiremeiro",
+    .actorId = ACTOR_BG_GND_FIREMEIRO,
+    .size = sizeof(BgGndFiremeiro),
+    .actionOffset = offsetof(BgGndFiremeiro, actionFunc),
+    .fightActions = { ACTION(BgGndFiremeiro_Rise), ACTION(BgGndFiremeiro_Shake), ACTION(BgGndFiremeiro_Sink) },
+    .isFighting = [](Actor* actor) { return NotRiddenHere(actor) && ActionIndex(actor, sBgGndFiremeiro) >= 0; },
+    .fields = { FIELD(BgGndFiremeiro, timer) },
+    .npc = true,
+    .sendEvery = 2,
+};
+
+// Platforms that shake and drop when stood on
+const StateSyncDef sObjLift = {
+    .name = "ObjLift",
+    .actorId = ACTOR_OBJ_LIFT,
+    .size = sizeof(ObjLift),
+    .actionOffset = offsetof(ObjLift, actionFunc),
+    .fightActions = { ACTION(ObjLift_Fall), ACTION(ObjLift_Shake), ACTION(ObjLift_Wait) },
+    .isFighting = [](Actor* actor) { return NotRiddenHere(actor) && ActionIndex(actor, sObjLift) >= 0; },
+    .fields = { FIELDS(ObjLift, shakeOrientation, timer) },
+    .npc = true,
+    .sendEvery = 2,
+};
+
+// Small elevators
+const StateSyncDef sObjElevator = {
+    .name = "ObjElevator",
+    .actorId = ACTOR_OBJ_ELEVATOR,
+    .size = sizeof(ObjElevator),
+    .actionOffset = offsetof(ObjElevator, actionFunc),
+    .fightActions = { ACTION(func_80B92C80), ACTION(func_80B92D44) },
+    .isFighting = [](Actor* actor) { return NotRiddenHere(actor) && ActionIndex(actor, sObjElevator) >= 0; },
+    .fields = { FIELDS(ObjElevator, unk_168, unk_170) },
+    .npc = true,
+    .sendEvery = 2,
+};
+
 // MARK: Water Temple
 
 // Spikes
@@ -4330,6 +4672,24 @@ const std::vector<const StateSyncDef*>& StateSyncDefs() {
         &sFireTempleSpinningStatue,
         &sFireTempleStatue,
         &sSpike,
+        &sBgYdanHasi,
+        &sBgYdanMaruta,
+        &sBgDdanJd,
+        &sBgBdanObjects,
+        &sBgMoriElevator,
+        &sBgMoriHashira4,
+        &sBgMoriBigst,
+        &sBgHakaShip,
+        &sBgHakaSgami,
+        &sBgHakaTrap,
+        &sBgHakaMeganeBG,
+        &sBgJya1flift,
+        &sBgJyaLift,
+        &sBgJyaGoroiwa,
+        &sBgJyaZurerukabe,
+        &sBgGndFiremeiro,
+        &sObjLift,
+        &sObjElevator,
         &sRollingGoron,
         &sBigOcto,
         &sPoeSister,
@@ -4409,6 +4769,15 @@ bool IsFlagBreakable(Actor* actor) {
         case ACTOR_BG_HIDAN_HAMSTEP:
         case ACTOR_BG_HIDAN_KOWARERUKABE:
         case ACTOR_BG_HIDAN_DALM:
+        case ACTOR_DOOR_SHUTTER:
+        case ACTOR_EN_DOOR:
+        case ACTOR_BG_ICE_SHELTER:
+        case ACTOR_BG_HAKA_ZOU:
+        case ACTOR_BG_JYA_BOMBIWA:
+        case ACTOR_BG_JYA_BOMBCHUIWA:
+        case ACTOR_BG_JYA_MEGAMI:
+        case ACTOR_BG_YDAN_SP:
+        case ACTOR_BG_DDAN_KD:
             return true;
         default:
             return false;
@@ -4455,6 +4824,78 @@ void BreakIfFlagSet(Actor* actor) {
                 Actor_Kill(actor);
             }
             break;
+        case ACTOR_DOOR_SHUTTER: {
+            // A locked door another player unlocked (with their key, which already came off everyone's count)
+            DoorShutter* door = (DoorShutter*)actor;
+            if ((door->doorType == SHUTTER_KEY_LOCKED || door->doorType == SHUTTER_BOSS) && door->unlockTimer != 0 &&
+                door->actionFunc == DoorShutter_Idle && door->unk_164 == 0 && Flags_GetSwitch(gPlayState, params & 0x3F)) {
+                door->unlockTimer = 0;
+                Audio_PlayActorSound2(actor, door->doorType == SHUTTER_BOSS ? NA_SE_EV_CHAIN_KEY_UNLOCK_B
+                                                                             : NA_SE_EV_CHAIN_KEY_UNLOCK);
+            }
+            break;
+        }
+        case ACTOR_EN_DOOR: {
+            EnDoor* door = (EnDoor*)actor;
+            if (door->lockTimer != 0 && door->playerIsOpening == 0 && door->actionFunc == EnDoor_Idle &&
+                Flags_GetSwitch(gPlayState, params & 0x3F)) {
+                door->lockTimer = 0;
+                Audio_PlayActorSound2(actor, NA_SE_EV_CHAIN_KEY_UNLOCK);
+            }
+            break;
+        }
+        case ACTOR_BG_ICE_SHELTER: {
+            // Red ice someone else melted with blue fire
+            BgIceShelter* ice = (BgIceShelter*)actor;
+            if (ice->actionFunc == BgIceShelter_Idle && !((params >> 6) & 1) && Flags_GetSwitch(gPlayState, params & 0x3F)) {
+                BgIceShelter_SetupMelt(ice);
+                Audio_PlayActorSound2(actor, NA_SE_EV_ICE_MELT);
+            }
+            break;
+        }
+        case ACTOR_BG_HAKA_ZOU: {
+            BgHakaZou* statue = (BgHakaZou*)actor;
+            if (statue->actionFunc == BgHakaZou_WaitForHit && Flags_GetSwitch(gPlayState, statue->switchFlag)) {
+                statue->collider.base.acFlags |= AC_HIT;
+            }
+            break;
+        }
+        case ACTOR_BG_JYA_BOMBIWA:
+            if (Flags_GetSwitch(gPlayState, params & 0x3F)) {
+                ((BgJyaBombiwa*)actor)->collider.base.acFlags |= AC_HIT;
+            }
+            break;
+        case ACTOR_BG_JYA_BOMBCHUIWA: {
+            BgJyaBombchuiwa* rock = (BgJyaBombchuiwa*)actor;
+            if (rock->actionFunc == BgJyaBombchuiwa_WaitForExplosion && Flags_GetSwitch(gPlayState, params & 0x3F)) {
+                rock->collider.base.acFlags |= AC_HIT;
+            }
+            break;
+        }
+        case ACTOR_BG_JYA_MEGAMI: {
+            // The Spirit Temple's statue face, cracked by another player's light
+            BgJyaMegami* face = (BgJyaMegami*)actor;
+            if (face->actionFunc == BgJyaMegami_DetectLight && Flags_GetSwitch(gPlayState, params & 0x3F)) {
+                face->lightTimer = 41;
+            }
+            break;
+        }
+        case ACTOR_BG_YDAN_SP: {
+            // The Deku Tree's floor web, broken or burned by another player
+            BgYdanSp* web = (BgYdanSp*)actor;
+            if (web->actionFunc == BgYdanSp_FloorWebIdle && Flags_GetSwitch(gPlayState, web->isDestroyedSwitchFlag)) {
+                BgYdanSp_BurnWeb(web, gPlayState);
+            }
+            break;
+        }
+        case ACTOR_BG_DDAN_KD: {
+            // Dodongo's Cavern's stairs, dropped by another player's bombs
+            BgDdanKd* stairs = (BgDdanKd*)actor;
+            if (stairs->actionFunc == BgDdanKd_CheckForExplosions && Flags_GetSwitch(gPlayState, params)) {
+                stairs->actionFunc = BgDdanKd_LowerStairs;
+            }
+            break;
+        }
         case ACTOR_BG_HIDAN_DALM: {
             // The hammer totem: knocked over the same way a hammer does it, minus the hit
             BgHidanDalm* totem = (BgHidanDalm*)actor;
@@ -4614,13 +5055,41 @@ std::unordered_set<Actor*> sGravesPulled;
 std::unordered_map<Actor*, Vec3f> sPushedPos;           // Pushable statues: where they were last frame
 std::unordered_map<Actor*, u32> sPushedHereUntil;        // ...and until when this game's Link was pushing
 
+// Props a Link moves by pushing, pulling or riding them: the Fire Temple's big statue, the Gerudo Training Ground's
+// spinning floor, the Spirit Temple's sun mirrors, the Forest Temple's spinning walls, the Ice Cavern's and Ganon's
+// Castle's ice blocks, crates. Whoever is moving one sends where it is, and everyone else puts theirs there.
 bool IsPushableStatue(Actor* actor) {
-    return actor->id == ACTOR_BG_HIDAN_ROCK && ((BgHidanRock*)actor)->type == 0;
+    switch (actor->id) {
+        case ACTOR_BG_HIDAN_ROCK:
+            return ((BgHidanRock*)actor)->type == 0;
+        case ACTOR_BG_MENKURI_KAITEN:
+        case ACTOR_BG_JYA_COBRA:
+        case ACTOR_BG_MORI_KAITENKABE:
+        case ACTOR_BG_ICE_OBJECTS:
+        case ACTOR_BG_GND_ICEBLOCK:
+        case ACTOR_BG_PUSHBOX:
+            return true;
+        default:
+            return false;
+    }
 }
+
+bool IsMovedHere(Actor* actor) {
+    Player* player = GET_PLAYER(gPlayState);
+    if (actor->id == ACTOR_BG_MENKURI_KAITEN) {
+        return DynaPolyActor_IsPlayerAbove((DynaPolyActor*)actor);
+    }
+    return (player->stateFlags2 & PLAYER_STATE2_MOVING_DYNAPOLY) && player->actor.wallBgId != BGCHECK_SCENE &&
+           (Actor*)DynaPoly_GetActor(&gPlayState->colCtx, player->actor.wallBgId) == actor;
+}
+
+std::unordered_map<Actor*, s16> sMovedRot;               // Their facing last frame
+std::unordered_map<Actor*, s16> sEyeTimer;               // Training Ground eyes: their timer last frame
 
 bool IsPropEventActor(Actor* actor) {
     return actor->id == ACTOR_BG_HAKA || actor->id == ACTOR_OBJ_TIMEBLOCK ||
-           (actor->id == ACTOR_EN_KANBAN && actor->params != ENKANBAN_PIECE) || IsPushableStatue(actor);
+           (actor->id == ACTOR_EN_KANBAN && actor->params != ENKANBAN_PIECE) || IsPushableStatue(actor) ||
+           actor->id == ACTOR_BG_MENKURI_EYE;
 }
 
 void SendPropEvent(Key key, const char* kind, nlohmann::json data) {
@@ -4633,6 +5102,26 @@ void SendPropEvent(Key key, const char* kind, nlohmann::json data) {
 }
 
 void PropEventPostUpdate(Actor* actor, Key key) {
+    if (IsPushableStatue(actor)) {
+        if (IsMovedHere(actor)) {
+            sPushedHereUntil[actor] = sFrame + 10;
+        }
+        auto last = sPushedPos.find(actor);
+        auto lastRot = sMovedRot.find(actor);
+        auto until = sPushedHereUntil.find(actor);
+        bool moved = last == sPushedPos.end() || last->second.x != actor->world.pos.x ||
+                     last->second.y != actor->world.pos.y || last->second.z != actor->world.pos.z ||
+                     lastRot == sMovedRot.end() || lastRot->second != actor->shape.rot.y;
+        if (moved && until != sPushedHereUntil.end() && until->second >= sFrame) {
+            SendPropEvent(key, "moved",
+                          { { "pos", { actor->world.pos.x, actor->world.pos.y, actor->world.pos.z } },
+                            { "home", { actor->home.pos.x, actor->home.pos.y, actor->home.pos.z } },
+                            { "rot", { actor->shape.rot.y, actor->world.rot.y } } });
+        }
+        sPushedPos[actor] = actor->world.pos;
+        sMovedRot[actor] = actor->shape.rot.y;
+        return;
+    }
     switch (actor->id) {
         case ACTOR_BG_HAKA:
             if (((BgHaka*)actor)->actionFunc == BgHaka_Pull && sGravesPulled.insert(actor).second &&
@@ -4652,21 +5141,14 @@ void PropEventPostUpdate(Actor* actor, Key key) {
             sTimeblockEffect[actor] = block->demoEffectTimer;
             break;
         }
-        case ACTOR_BG_HIDAN_ROCK: {
-            // The big statue a Link pushes: whoever is pushing it sends where it is, and everyone puts theirs there
-            if (((DynaPolyActor*)actor)->unk_150 != 0.0f) {
-                sPushedHereUntil[actor] = sFrame + 10;
+        case ACTOR_BG_MENKURI_EYE: {
+            // A Gerudo Training Ground eye this game's Link just shot: its timer starts over
+            s16 timer = ((BgMenkuriEye*)actor)->framesUntilDisable;
+            auto last = sEyeTimer.find(actor);
+            if (last != sEyeTimer.end() && timer > last->second && !sPropRemote.erase(actor)) {
+                SendPropEvent(key, "eye", nullptr);
             }
-            auto last = sPushedPos.find(actor);
-            auto until = sPushedHereUntil.find(actor);
-            bool moved = last == sPushedPos.end() || last->second.x != actor->world.pos.x ||
-                         last->second.y != actor->world.pos.y || last->second.z != actor->world.pos.z;
-            if (moved && until != sPushedHereUntil.end() && until->second >= sFrame) {
-                SendPropEvent(key, "moved",
-                              { { "pos", { actor->world.pos.x, actor->world.pos.y, actor->world.pos.z } },
-                                { "home", { actor->home.pos.x, actor->home.pos.y, actor->home.pos.z } } });
-            }
-            sPushedPos[actor] = actor->world.pos;
+            sEyeTimer[actor] = timer;
             break;
         }
         case ACTOR_EN_KANBAN: {
@@ -5211,6 +5693,8 @@ void OnActorDestroy(Actor* actor) {
     sGravesPulled.erase(actor);
     sPushedPos.erase(actor);
     sPushedHereUntil.erase(actor);
+    sMovedRot.erase(actor);
+    sEyeTimer.erase(actor);
     OnSpawnedDestroy(actor);
     sDerivedKeys.erase(actor);
     sBreakableKeys.erase(actor);
@@ -5374,12 +5858,20 @@ void HandlePacket_PropEvent(nlohmann::json& payload) {
             sPropRemote.insert(actor);
         }
     } else if (kind == "moved" && IsPushableStatue(actor) && data.is_object() && data.contains("pos") &&
-               data.contains("home") && ((DynaPolyActor*)actor)->unk_150 == 0.0f) {
+               data.contains("home") && !IsMovedHere(actor)) {
         auto& pos = data["pos"];
         auto& home = data["home"];
         actor->world.pos = { pos[0].get<f32>(), pos[1].get<f32>(), pos[2].get<f32>() };
         actor->home.pos = { home[0].get<f32>(), home[1].get<f32>(), home[2].get<f32>() };
+        if (data.contains("rot") && data["rot"].is_array() && data["rot"].size() == 2) {
+            actor->shape.rot.y = data["rot"][0].get<s16>();
+            actor->world.rot.y = data["rot"][1].get<s16>();
+        }
         sPushedPos[actor] = actor->world.pos;
+        sMovedRot[actor] = actor->shape.rot.y;
+    } else if (kind == "eye" && actor->id == ACTOR_BG_MENKURI_EYE) {
+        BgMenkuriEye_SyncShot(actor, gPlayState);
+        sPropRemote.insert(actor);
     } else if (kind == "cut" && actor->id == ACTOR_EN_KANBAN && data.is_object()) {
         s32 cut = data.value("cut", -1);
         if (cut >= 0 && cut < 16) {
