@@ -6,6 +6,13 @@
 #include "soh/util.h"
 #include "soh/SohGui/UIWidgets.hpp"
 
+extern "C" {
+#include "macros.h"
+#include "variables.h"
+#include "functions.h"
+extern PlayState* gPlayState;
+}
+
 namespace SohGui {
 extern std::shared_ptr<SohMenu> mSohMenu;
 extern std::shared_ptr<AnchorRoomWindow> mAnchorRoomWindow;
@@ -14,6 +21,75 @@ extern std::shared_ptr<AnchorRoomWindow> mAnchorRoomWindow;
 static const char* pvpModes[3] = { "Off", "On", "On + Friendly Fire" };
 static std::vector<const char*> teleportModes = { "None", "Team Only", "All" };
 static std::vector<const char*> showLocationsModes = { "None", "Team Only", "All" };
+
+// Pours out whatever is in a bottle, leaving it empty (and an empty bottle on any button it's on)
+static void EmptyBottle(u8 slot) {
+    gSaveContext.inventory.items[slot] = ITEM_BOTTLE;
+    for (s32 button = 1; button < ARRAY_COUNT(gSaveContext.equips.buttonItems); button++) {
+        if (gSaveContext.equips.cButtonSlots[button - 1] == slot) {
+            gSaveContext.equips.buttonItems[button] = ITEM_BOTTLE;
+            if (gPlayState != nullptr) {
+                Interface_LoadItemIcon1(gPlayState, button);
+            }
+        }
+    }
+}
+
+static void DrawCoopTools() {
+    auto anchor = Anchor::Instance;
+    ImGui::SeparatorText("Co-op Tools");
+
+    ImGui::Text("Teleport to a player");
+    bool anyone = false;
+    UIWidgets::PushStyleButton(THEME_COLOR);
+    for (auto& [clientId, client] : anchor->clients) {
+        if (client.self || !anchor->CanTeleportTo(clientId)) {
+            continue;
+        }
+        anyone = true;
+        std::string label = std::string(ICON_FA_LOCATION_ARROW) + " " + client.name + "##teleport" +
+                            std::to_string(clientId);
+        if (ImGui::Button(label.c_str())) {
+            anchor->SendPacket_RequestTeleport(clientId);
+        }
+    }
+    UIWidgets::PopStyleButton();
+    if (!anyone) {
+        ImGui::TextDisabled("Nobody to teleport to right now. Players need a save loaded, and the room's\n"
+                            "\"Allow Teleporting To\" setting has to include them.");
+    }
+
+    ImGui::Spacing();
+    ImGui::Text("Empty a bottle");
+    if (!anchor->IsSaveLoaded()) {
+        ImGui::TextDisabled("Load a save first.");
+        return;
+    }
+    bool anyBottle = false;
+    UIWidgets::PushStyleButton(THEME_COLOR);
+    for (s32 i = 0; i < 4; i++) {
+        u8 slot = SLOT_BOTTLE_1 + i;
+        u8 item = gSaveContext.inventory.items[slot];
+        if (item < ITEM_BOTTLE || item > ITEM_POE) {
+            continue;
+        }
+        if (item == ITEM_BOTTLE) {
+            continue;
+        }
+        anyBottle = true;
+        std::string label = "Bottle " + std::to_string(i + 1) + ": pour out " + SohUtils::GetItemName(item) +
+                            "##emptybottle" + std::to_string(i);
+        if (ImGui::Button(label.c_str())) {
+            EmptyBottle(slot);
+        }
+    }
+    UIWidgets::PopStyleButton();
+    if (!anyBottle) {
+        ImGui::TextDisabled("No bottles with anything in them.");
+    }
+    UIWidgets::Tooltip("For things you can't use, like a second Ruto's Letter after someone already gave theirs to "
+                       "King Zora");
+}
 
 void AnchorMainMenu(WidgetInfo& info) {
     auto anchor = Anchor::Instance;
@@ -189,6 +265,7 @@ void AnchorMainMenu(WidgetInfo& info) {
     ImGui::EndDisabled();
 
     ImGui::Spacing();
+    DrawCoopTools();
 
     if (!SohGui::mAnchorRoomWindow->IsVisible()) {
         SohGui::mAnchorRoomWindow->DrawElement();

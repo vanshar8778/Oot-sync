@@ -35,6 +35,7 @@ extern "C" {
 #include "src/overlays/actors/ovl_En_Wf/z_en_wf.h"
 #include "src/overlays/actors/ovl_En_Dekubaba/z_en_dekubaba.h"
 #include "src/overlays/actors/ovl_En_Niw/z_en_niw.h"
+#include "src/overlays/actors/ovl_Bg_Dodoago/z_bg_dodoago.h"
 #include "src/overlays/actors/ovl_Bg_Ydan_Hasi/z_bg_ydan_hasi.h"
 #include "src/overlays/actors/ovl_Bg_Ydan_Maruta/z_bg_ydan_maruta.h"
 #include "src/overlays/actors/ovl_Bg_Ddan_Jd/z_bg_ddan_jd.h"
@@ -762,6 +763,10 @@ void BgYdanSp_BurnWeb(BgYdanSp* web, PlayState* play);
 void BgDdanKd_CheckForExplosions(BgDdanKd* stairs, PlayState* play);
 void BgDdanKd_LowerStairs(BgDdanKd* stairs, PlayState* play);
 void BgMenkuriEye_SyncShot(Actor* thisx, PlayState* play);
+void BgDodoago_WaitExplosives(BgDodoago* skull, PlayState* play);
+void BgDodoago_LightOneEye(BgDodoago* skull, PlayState* play);
+void BgDodoago_OpenJaw(BgDodoago* skull, PlayState* play);
+void EnAm_Sleep(EnAm* armos, PlayState* play);
 void func_8088E518(BgHidanSima* platform, PlayState* play);
 void func_8088E5D0(BgHidanSima* platform, PlayState* play);
 void func_8088E6D0(BgHidanSima* platform, PlayState* play);
@@ -1332,6 +1337,8 @@ bool IsSyncedEnemy(Actor* actor) {
         case ACTOR_EN_ENCOUNT2:
         case ACTOR_OBJ_ROOMTIMER:
             return false;
+        case ACTOR_EN_AM: // An Armos statue that's pushed around (pushing syncs on its own)
+            return actor->params != ARMOS_STATUE;
         default:
             return true;
     }
@@ -3340,8 +3347,9 @@ const StateSyncDef sArmos = {
     .size = sizeof(EnAm),
     .match = [](Actor* actor) { return actor->params == ARMOS_ENEMY; },
     .actionOffset = offsetof(EnAm, actionFunc),
-    // Not EnAm_Sleep: each game's wakes up when a Link comes near it. It blows up when deathTimer runs out
-    .fightActions = { ACTION(EnAm_Lunge), ACTION(EnAm_Cooldown), ACTION(EnAm_RotateToHome), ACTION(EnAm_MoveToHome), ACTION(EnAm_RotateToInit), ACTION(EnAm_Ricochet), ACTION(EnAm_Stunned), ACTION(EnAm_RecoilFromDamage) },
+    // Asleep too: the room owner's wakes when any Link touches or hits it (below), and everyone's goes with it.
+    // It blows up when deathTimer runs out
+    .fightActions = { ACTION(EnAm_Sleep), ACTION(EnAm_Lunge), ACTION(EnAm_Cooldown), ACTION(EnAm_RotateToHome), ACTION(EnAm_MoveToHome), ACTION(EnAm_RotateToInit), ACTION(EnAm_Ricochet), ACTION(EnAm_Stunned), ACTION(EnAm_RecoilFromDamage) },
     .hitReactions = { ACTION(EnAm_Stunned), ACTION(EnAm_RecoilFromDamage), ACTION(EnAm_Ricochet) },
     .isDefeated = [](Actor* actor) { return (bool)(((EnAm*)actor)->deathTimer != 0); },
     .skelAnimes = { offsetof(EnAm, skelAnime) },
@@ -4778,6 +4786,7 @@ bool IsFlagBreakable(Actor* actor) {
         case ACTOR_BG_JYA_MEGAMI:
         case ACTOR_BG_YDAN_SP:
         case ACTOR_BG_DDAN_KD:
+        case ACTOR_BG_DODOAGO:
             return true;
         default:
             return false;
@@ -4896,6 +4905,16 @@ void BreakIfFlagSet(Actor* actor) {
             }
             break;
         }
+        case ACTOR_BG_DODOAGO: {
+            // Dodongo's Cavern's big skull, whose mouth another player opened
+            BgDodoago* skull = (BgDodoago*)actor;
+            if ((skull->actionFunc == BgDodoago_WaitExplosives || skull->actionFunc == BgDodoago_LightOneEye) &&
+                Flags_GetSwitch(gPlayState, params & 0x3F)) {
+                skull->state = 0;
+                skull->actionFunc = BgDodoago_OpenJaw;
+            }
+            break;
+        }
         case ACTOR_BG_HIDAN_DALM: {
             // The hammer totem: knocked over the same way a hammer does it, minus the hit
             BgHidanDalm* totem = (BgHidanDalm*)actor;
@@ -4910,6 +4929,30 @@ void BreakIfFlagSet(Actor* actor) {
                 Audio_PlayActorSound2(actor, NA_SE_EV_DARUMA_VANISH);
             }
             break;
+        }
+    }
+}
+
+// A sleeping Armos wakes when its own game's Link bumps into or hits it. In the game that runs it for everyone, another
+// Link walking up to it (or hitting their copy, which comes in as damage) wakes it too.
+void WakeArmosForOtherLinks(Actor* actor) {
+    EnAm* armos = (EnAm*)actor;
+    if (actor->params != ARMOS_ENEMY || armos->actionFunc != EnAm_Sleep || armos->unk_258 != 0) {
+        return;
+    }
+    if (actor->colChkInfo.health < 8) {
+        armos->unk_258 = 1;
+        return;
+    }
+    for (Actor* npc = gPlayState->actorCtx.actorLists[ACTORCAT_NPC].head; npc != nullptr; npc = npc->next) {
+        if (npc->update != DummyPlayer_Update) {
+            continue;
+        }
+        auto client = Anchor::Instance->clients.find(Anchor::Instance->GetDummyPlayerClientId(npc));
+        if (client != Anchor::Instance->clients.end() && IsPeer(client->second) &&
+            Actor_WorldDistXZToActor(actor, npc) < 70.0f && fabsf(actor->world.pos.y - npc->world.pos.y) < 80.0f) {
+            armos->unk_258 = 1;
+            return;
         }
     }
 }
@@ -5062,6 +5105,8 @@ bool IsPushableStatue(Actor* actor) {
     switch (actor->id) {
         case ACTOR_BG_HIDAN_ROCK:
             return ((BgHidanRock*)actor)->type == 0;
+        case ACTOR_EN_AM:
+            return actor->params == ARMOS_STATUE;
         case ACTOR_BG_MENKURI_KAITEN:
         case ACTOR_BG_JYA_COBRA:
         case ACTOR_BG_MORI_KAITENKABE:
@@ -5085,11 +5130,12 @@ bool IsMovedHere(Actor* actor) {
 
 std::unordered_map<Actor*, s16> sMovedRot;               // Their facing last frame
 std::unordered_map<Actor*, s16> sEyeTimer;               // Training Ground eyes: their timer last frame
+std::unordered_map<Actor*, void*> sSkullAction;          // Dodongo's skull: what it was doing last frame
 
 bool IsPropEventActor(Actor* actor) {
     return actor->id == ACTOR_BG_HAKA || actor->id == ACTOR_OBJ_TIMEBLOCK ||
            (actor->id == ACTOR_EN_KANBAN && actor->params != ENKANBAN_PIECE) || IsPushableStatue(actor) ||
-           actor->id == ACTOR_BG_MENKURI_EYE;
+           actor->id == ACTOR_BG_MENKURI_EYE || actor->id == ACTOR_BG_DODOAGO;
 }
 
 void SendPropEvent(Key key, const char* kind, nlohmann::json data) {
@@ -5139,6 +5185,18 @@ void PropEventPostUpdate(Actor* actor, Key key) {
                               { { "flag", Flags_GetSwitch(gPlayState, flag) ? 1 : 0 }, { "alt", (actor->params >> 15) & 1 } });
             }
             sTimeblockEffect[actor] = block->demoEffectTimer;
+            break;
+        }
+        case ACTOR_BG_DODOAGO: {
+            // An eye of Dodongo's skull this game's bomb just lit: everyone's lights it, so two players can light one
+            // each
+            BgDodoago* skull = (BgDodoago*)actor;
+            auto last = sSkullAction.find(actor);
+            if (last != sSkullAction.end() && last->second == (void*)BgDodoago_WaitExplosives &&
+                skull->actionFunc == BgDodoago_LightOneEye && !sPropRemote.erase(actor)) {
+                SendPropEvent(key, "skulleye", { { "eye", skull->state } });
+            }
+            sSkullAction[actor] = (void*)skull->actionFunc;
             break;
         }
         case ACTOR_BG_MENKURI_EYE: {
@@ -5588,6 +5646,12 @@ void OnActorUpdate(Actor* actor) {
             BreatheAtOtherLinks(actor);
         }
     }
+    if (actor->id == ACTOR_EN_AM) {
+        Key key;
+        if (IsEnabled() && HasPeers() && GetKey(actor, &key) && OwnsActor(actor, key)) {
+            WakeArmosForOtherLinks(actor);
+        }
+    }
     if (IsPropEventActor(actor)) {
         Key key;
         if (IsEnabled() && HasPeers() && GetKey(actor, &key)) {
@@ -5695,6 +5759,7 @@ void OnActorDestroy(Actor* actor) {
     sPushedHereUntil.erase(actor);
     sMovedRot.erase(actor);
     sEyeTimer.erase(actor);
+    sSkullAction.erase(actor);
     OnSpawnedDestroy(actor);
     sDerivedKeys.erase(actor);
     sBreakableKeys.erase(actor);
@@ -5812,6 +5877,8 @@ void HandlePacket_Bombs(nlohmann::json& payload) {
             if (actor == nullptr) {
                 continue;
             }
+            // A bomb only grows to its size in its own update, a few frames in
+            Actor_SetScale(actor, 0.01f);
             sMirrorBombActors.insert(actor);
             it = sBombMirrors.insert_or_assign(id, BombMirror{ actor, sFrame }).first;
         }
@@ -5869,6 +5936,24 @@ void HandlePacket_PropEvent(nlohmann::json& payload) {
         }
         sPushedPos[actor] = actor->world.pos;
         sMovedRot[actor] = actor->shape.rot.y;
+    } else if (kind == "skulleye" && actor->id == ACTOR_BG_DODOAGO && data.is_object()) {
+        BgDodoago* skull = (BgDodoago*)actor;
+        s32 eye = data.value("eye", -1);
+        if ((eye == BGDODOAGO_EYE_LEFT || eye == BGDODOAGO_EYE_RIGHT) && skull->actionFunc == BgDodoago_WaitExplosives) {
+            s32 other = eye == BGDODOAGO_EYE_LEFT ? BGDODOAGO_EYE_RIGHT : BGDODOAGO_EYE_LEFT;
+            if (gPlayState->roomCtx.unk_74[other] == 255) {
+                // The other eye was lit here already: the mouth opens
+                Flags_SetSwitch(gPlayState, actor->params & 0x3F);
+                skull->state = 0;
+                skull->actionFunc = BgDodoago_OpenJaw;
+            } else if (gPlayState->roomCtx.unk_74[eye] == 0) {
+                skull->state = (s16)eye;
+                skull->actionFunc = BgDodoago_LightOneEye;
+                sPropRemote.insert(actor);
+            }
+            Audio_PlaySfxGeneral(NA_SE_SY_CORRECT_CHIME, &gSfxDefaultPos, 4, &gSfxDefaultFreqAndVolScale,
+                                 &gSfxDefaultFreqAndVolScale, &gSfxDefaultReverb);
+        }
     } else if (kind == "eye" && actor->id == ACTOR_BG_MENKURI_EYE) {
         BgMenkuriEye_SyncShot(actor, gPlayState);
         sPropRemote.insert(actor);
