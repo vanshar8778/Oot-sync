@@ -17,6 +17,8 @@ This is Ship of Harkinian 9.3.2 with Anchor co-op extended so that players in th
 - **Gerudo Training Ground**: the eye statues (shots from different players add up), the spinning floor, the locked doors in the maze.
 - **Other dungeons**: moving and dropping platforms, elevators and lifts (Deku Tree, Dodongo's Cavern, Jabu-Jabu, Forest, Shadow, Spirit, Ganon's Castle), the Shadow Temple's boat, scythes, guillotines and invisible platforms, the Spirit Temple's rolling boulder, sliding walls and sun mirrors, pushed ice blocks, the Forest Temple's spinning walls. Webs, red ice, bombable rocks, Dodongo's Cavern's stairs, the Spirit Temple's statue face and skull walls go for everyone when one player clears them.
 - **Death Mountain's falling rocks**: each game drops them around its own Link, and everyone sees and can be hit by all of them.
+- **Cutscenes**: when someone sets off a story cutscene (feeding Jabu-Jabu, the Deku Tree, Darunia, the windmill, Great Fairies, songs and so on), everyone else in that room who isn't busy gets pulled into it too. If the cutscene would take that player somewhere else, it just ends for the others. Blue warps, owl flights and horse jumps stay with whoever took them.
+- **Story NPCs**: King Zora moves aside for everyone when anyone shows him the letter (and everyone's letter turns back into a bottle). Jabu-Jabu opens his mouth for everyone. Whoever carries Princess Ruto carries her on everyone's screen, and nobody else can pick her up until she's set down.
 - **Time of day**: the room owner's clock is everyone's clock. Sun's Song or sleeping at an inn changes it for everyone.
 - **Progress**: items, keys, flags, switches, torches and silver rupees, as stock Anchor does, plus merging saves instead of overwriting them.
 
@@ -28,7 +30,7 @@ Everyone in the room **must use this exact build**. Anchor ignores players on a 
 
 1. Extract the zip into your existing Ship of Harkinian folder, replacing `soh.exe` and `soh.o2r`. That keeps your `oot.o2r`, saves and settings. (You can keep a backup copy of the old folder.)
 2. Start `soh.exe`, open **Settings → Network → Anchor**, enter your name and the group's **Room ID**, and click **Enable**.
-3. Load your save. You can teleport to other players from the Anchor room window.
+3. Load your save. You can teleport to other players from the Anchor room window, or from **Co-op Tools** in the Anchor menu, which can also pour out a bottle you're stuck with.
 
 The default server (`anchor.hm64.org`) works as is. You don't need to host anything.
 
@@ -41,6 +43,7 @@ Room settings (room owner only): **Sync Enemies & Push Blocks** is on by default
 - Two players together in Hyrule Field at night get both games' Stalchildren, so more of them than in single player.
 - Things spawned during play that aren't in a room's spawn list (most projectiles, some summoned enemies) are still per-player.
 - A player who joins a room in the middle of a fight follows the fight already in progress.
+- Cutscenes that start while loading into an area, or that load a new area to play, are still each player's own.
 - Brief lag can make enemies snap to where the room owner has them.
 
 ## Credits
