@@ -13,6 +13,7 @@
 #include <climits>
 #include <algorithm>
 
+#include "ImageOffset.h"
 #include "soh/ResourceManagerHelpers.h" // C++ header (declares C++ functions), so outside extern "C"
 
 extern "C" {
@@ -20,6 +21,9 @@ extern "C" {
 #include "variables.h"
 #include "functions.h"
 #include "src/overlays/actors/ovl_Obj_Oshihiki/z_obj_oshihiki.h"
+#include "src/overlays/actors/ovl_En_Jj/z_en_jj.h"
+#include "src/overlays/actors/ovl_En_Kz/z_en_kz.h"
+#include "src/overlays/actors/ovl_En_Ru1/z_en_ru1.h"
 #include "src/overlays/actors/ovl_Boss_Goma/z_boss_goma.h"
 #include "src/overlays/actors/ovl_Boss_Dodongo/z_boss_dodongo.h"
 #include "src/overlays/actors/ovl_Boss_Ganondrof/z_boss_ganondrof.h"
@@ -767,6 +771,24 @@ void BgDodoago_WaitExplosives(BgDodoago* skull, PlayState* play);
 void BgDodoago_LightOneEye(BgDodoago* skull, PlayState* play);
 void BgDodoago_OpenJaw(BgDodoago* skull, PlayState* play);
 void EnAm_Sleep(EnAm* armos, PlayState* play);
+void EnJj_WaitForFish(EnJj* jabu, PlayState* play);
+void EnJj_OpenMouth(EnJj* jabu, PlayState* play);
+void EnKz_PreMweepWait(EnKz* king, PlayState* play);
+void EnKz_SetupMweep(EnKz* king, PlayState* play);
+s32 EnKz_SyncMweep(Actor* thisx, PlayState* play, s32 withCamera);
+void EnRu1_UpdateEyes(EnRu1* ruto);
+extern s32 gCoopRemoteCutscene;
+void Cutscene_CoopStart(PlayState* play, void* segment);
+void Cutscene_CoopSwitch(PlayState* play, void* segment);
+// Blue warps: each player takes their own
+extern CutsceneData gChildWarpInCS[];
+extern CutsceneData gChildWarpInToTCS[];
+extern CutsceneData gChildWarpOutCS[];
+extern CutsceneData gChildWarpOutToTCS[];
+extern CutsceneData gAdultWarpInCS[];
+extern CutsceneData gAdultWarpInToTCS[];
+extern CutsceneData gAdultWarpOutCS[];
+extern CutsceneData gAdultWarpOutToTCS[];
 void func_8088E518(BgHidanSima* platform, PlayState* play);
 void func_8088E5D0(BgHidanSima* platform, PlayState* play);
 void func_8088E6D0(BgHidanSima* platform, PlayState* play);
@@ -967,6 +989,8 @@ static const std::string BOSS_STATE = "BOSS_STATE";
 static const std::string BOSS_HIT = "BOSS_HIT";
 static const std::string BOSS_DEFEATED = "BOSS_DEFEATED";
 static const std::string PROP_BREAK = "PROP_BREAK";
+static const std::string CUTSCENE = "CUTSCENE";
+static const std::string RUTO = "RUTO";
 
 namespace {
 
@@ -4787,6 +4811,8 @@ bool IsFlagBreakable(Actor* actor) {
         case ACTOR_BG_YDAN_SP:
         case ACTOR_BG_DDAN_KD:
         case ACTOR_BG_DODOAGO:
+        case ACTOR_EN_JJ:
+        case ACTOR_EN_KZ:
             return true;
         default:
             return false;
@@ -4905,6 +4931,21 @@ void BreakIfFlagSet(Actor* actor) {
             }
             break;
         }
+        case ACTOR_EN_JJ: {
+            // Jabu-Jabu, who another player fed: his mouth opens here too
+            EnJj* jabu = (EnJj*)actor;
+            if (actor->params == JABUJABU_MAIN && jabu->actionFunc == EnJj_WaitForFish &&
+                Flags_GetEventChkInf(EVENTCHKINF_OFFERED_FISH_TO_JABU_JABU)) {
+                jabu->actionFunc = EnJj_OpenMouth;
+            }
+            break;
+        }
+        case ACTOR_EN_KZ:
+            // King Zora, who another player gave the letter to while this game wasn't watching
+            if (Flags_GetEventChkInf(EVENTCHKINF_KING_ZORA_MOVED)) {
+                EnKz_SyncMweep(actor, gPlayState, false);
+            }
+            break;
         case ACTOR_BG_DODOAGO: {
             // Dodongo's Cavern's big skull, whose mouth another player opened
             BgDodoago* skull = (BgDodoago*)actor;
@@ -5130,12 +5171,13 @@ bool IsMovedHere(Actor* actor) {
 
 std::unordered_map<Actor*, s16> sMovedRot;               // Their facing last frame
 std::unordered_map<Actor*, s16> sEyeTimer;               // Training Ground eyes: their timer last frame
+std::unordered_map<Actor*, void*> sKingZoraAction;      // King Zora: what he was doing last frame
 std::unordered_map<Actor*, void*> sSkullAction;          // Dodongo's skull: what it was doing last frame
 
 bool IsPropEventActor(Actor* actor) {
     return actor->id == ACTOR_BG_HAKA || actor->id == ACTOR_OBJ_TIMEBLOCK ||
            (actor->id == ACTOR_EN_KANBAN && actor->params != ENKANBAN_PIECE) || IsPushableStatue(actor) ||
-           actor->id == ACTOR_BG_MENKURI_EYE || actor->id == ACTOR_BG_DODOAGO;
+           actor->id == ACTOR_BG_MENKURI_EYE || actor->id == ACTOR_BG_DODOAGO || actor->id == ACTOR_EN_KZ;
 }
 
 void SendPropEvent(Key key, const char* kind, nlohmann::json data) {
@@ -5199,6 +5241,17 @@ void PropEventPostUpdate(Actor* actor, Key key) {
             sSkullAction[actor] = (void*)skull->actionFunc;
             break;
         }
+        case ACTOR_EN_KZ: {
+            // King Zora starts moving aside for this game's letter: he does for everyone in the room
+            EnKz* king = (EnKz*)actor;
+            auto last = sKingZoraAction.find(actor);
+            if (last != sKingZoraAction.end() && last->second == (void*)EnKz_PreMweepWait &&
+                king->actionFunc == EnKz_SetupMweep && !sPropRemote.erase(actor)) {
+                SendPropEvent(key, "mweep", nullptr);
+            }
+            sKingZoraAction[actor] = (void*)king->actionFunc;
+            break;
+        }
         case ACTOR_BG_MENKURI_EYE: {
             // A Gerudo Training Ground eye this game's Link just shot: its timer starts over
             s16 timer = ((BgMenkuriEye*)actor)->framesUntilDisable;
@@ -5220,6 +5273,201 @@ void PropEventPostUpdate(Actor* actor, Key key) {
             sSignParts[actor] = sign->partFlags;
             break;
         }
+    }
+}
+
+
+// MARK: - Cutscenes
+// A scripted cutscene one player starts pulls in everyone else in that room: each game plays the same script. The
+// scripts live in the game's executable (resource paths, or arrays in the actors' code), so they go by their offset
+// in it, which is the same in everyone's copy of this build. Where the script would end by taking the player
+// somewhere, it just ends for the others (Cutscene_Command_Terminator).
+
+const u16 CS_INDEX_SCRIPTED = 0xFFFD;
+void* sCsLastSegment = nullptr;       // The script this game is playing, once it's been seen
+void* sCsRemoteSegment = nullptr;     // Another player's script this game was told to start
+uint32_t sCsRemotePendingUntil = 0;   // ...which starts once nothing else is going on, or not at all
+s16 sCoopScene = -1;
+
+// Ones that are about the player who set them off, not the place: blue warps, owl flights, horse jumps
+bool IsPersonalCutscene(const void* segment) {
+    static const void* const warps[] = { gChildWarpInCS,  gChildWarpInToTCS, gChildWarpOutCS, gChildWarpOutToTCS,
+                                         gAdultWarpInCS,  gAdultWarpInToTCS, gAdultWarpOutCS, gAdultWarpOutToTCS };
+    for (const void* warp : warps) {
+        if (segment == warp) {
+            return true;
+        }
+    }
+    if (ResourceMgr_OTRSigCheck((char*)segment)) {
+        const char* path = (const char*)segment;
+        return strstr(path, "OwlCs") != nullptr || strstr(path, "BridgeJump") != nullptr;
+    }
+    return false;
+}
+
+// The first bytes of a script, to be sure an offset means the same thing in both games
+std::string ScriptCheck(const void* segment) {
+    static const char* hex = "0123456789abcdef";
+    std::string out;
+    for (int i = 0; i < 16; i++) {
+        u8 byte = ((const u8*)segment)[i];
+        out += hex[byte >> 4];
+        out += hex[byte & 0xF];
+    }
+    return out;
+}
+
+// This game's Link could be pulled into a cutscene right now
+bool IsFreeForCutscene() {
+    Player* player = GET_PLAYER(gPlayState);
+    return gPlayState->csCtx.state == CS_STATE_IDLE && gSaveContext.cutsceneTrigger == 0 &&
+           gPlayState->transitionTrigger == TRANS_TRIGGER_OFF && gPlayState->transitionMode == TRANS_MODE_OFF &&
+           gPlayState->msgCtx.msgMode == MSGMODE_NONE && gPlayState->pauseCtx.state == 0 &&
+           gSaveContext.gameMode == GAMEMODE_NORMAL && gSaveContext.health > 0 && !Player_InCsMode(gPlayState) &&
+           player->rideActor == nullptr;
+}
+
+void SendCutscene(void* segment) {
+    uint64_t offset;
+    if (!AnchorImage::ToOffset(segment, &offset) || IsPersonalCutscene(segment)) {
+        return;
+    }
+    nlohmann::json payload;
+    payload["type"] = CUTSCENE;
+    payload["offset"] = offset;
+    payload["check"] = ScriptCheck(segment);
+    payload["room"] = gPlayState->roomCtx.curRoom.num;
+    payload["age"] = gSaveContext.linkAge;
+    SendToPeers(payload);
+}
+
+bool sRutoDriving = false;
+
+void OnCoopSceneChange() {
+    sCsLastSegment = nullptr;
+    sCsRemoteSegment = nullptr;
+    sCsRemotePendingUntil = 0;
+    gCoopRemoteCutscene = 0;
+    sRutoDriving = false;
+}
+
+void WatchCutscene() {
+    if (gPlayState->sceneNum != sCoopScene) {
+        sCoopScene = gPlayState->sceneNum;
+        OnCoopSceneChange();
+    }
+    CutsceneContext& cs = gPlayState->csCtx;
+    if (cs.state == CS_STATE_IDLE) {
+        sCsLastSegment = nullptr;
+        if (gCoopRemoteCutscene && sFrame > sCsRemotePendingUntil) {
+            // Over, or it never got to start here
+            if (gSaveContext.cutsceneTrigger == 1 && cs.segment == sCsRemoteSegment) {
+                gSaveContext.cutsceneTrigger = 0;
+            }
+            gCoopRemoteCutscene = 0;
+            sCsRemoteSegment = nullptr;
+        }
+        return;
+    }
+    if (cs.segment == sCsLastSegment) {
+        return;
+    }
+    sCsLastSegment = cs.segment;
+    // Started in this game, mid-scene (not on the way in)
+    if (!gCoopRemoteCutscene && gSaveContext.cutsceneIndex == CS_INDEX_SCRIPTED && gPlayState->gameplayFrames > 40 &&
+        HasPeers()) {
+        SendCutscene(cs.segment);
+    }
+}
+
+// MARK: - Princess Ruto
+// Whoever carries Ruto in Jabu-Jabu sends where she is until she's sitting somewhere again. Everyone else's Ruto shows
+// that in the meantime, and can't be picked up.
+
+const int RUTO_FIRST_RESTING = 22; // Waiting to talk, talking, or sitting waiting to be picked up
+const int RUTO_LAST_RESTING = 27;
+s32 sRutoRestFrames = 0;
+uint32_t sRutoMirrorUntil = 0;
+
+Actor* FindRuto() {
+    for (Actor* actor = gPlayState->actorCtx.actorLists[ACTORCAT_NPC].head; actor != nullptr; actor = actor->next) {
+        if (actor->id == ACTOR_EN_RU1 && actor->update != nullptr) {
+            return actor;
+        }
+    }
+    return nullptr;
+}
+
+bool IsHeldHere(Actor* actor) {
+    Player* player = GET_PLAYER(gPlayState);
+    return actor->parent == &player->actor || player->heldActor == actor;
+}
+
+void SendRuto(EnRu1* ruto, bool carry, bool gone = false) {
+    Actor* actor = &ruto->actor;
+    nlohmann::json payload;
+    payload["type"] = RUTO;
+    payload["carry"] = carry;
+    payload["gone"] = gone;
+    payload["pos"] = { actor->world.pos.x, actor->world.pos.y, actor->world.pos.z };
+    payload["rot"] = actor->shape.rot.y;
+    payload["action"] = ruto->action;
+    if (carry) {
+        payload["draw"] = ruto->drawConfig;
+        payload["alpha"] = ruto->alpha;
+        if (IsAnimPath(ruto->skelAnime.animation)) {
+            NoteOwnAnim(ruto->skelAnime.animation);
+            payload["anim"] = (const char*)ruto->skelAnime.animation;
+        }
+        payload["frame"] = ruto->skelAnime.curFrame;
+    } else {
+        payload["home"] = { actor->home.pos.x, actor->home.pos.y, actor->home.pos.z };
+        payload["rooms"] = { ruto->roomNum2, ruto->roomNum3 };
+    }
+    SendToPeers(payload);
+}
+
+void RutoPostUpdate(EnRu1* ruto) {
+    bool held = IsHeldHere(&ruto->actor);
+    if (held && !sRutoDriving) {
+        sRutoDriving = true;
+        sRutoMirrorUntil = 0;
+        sRutoRestFrames = 0;
+    }
+    if (!sRutoDriving) {
+        return;
+    }
+    bool resting = !held && ruto->action >= RUTO_FIRST_RESTING && ruto->action <= RUTO_LAST_RESTING;
+    sRutoRestFrames = resting ? sRutoRestFrames + 1 : 0;
+    if (sRutoRestFrames >= 3) {
+        SendRuto(ruto, false);
+        sRutoDriving = false;
+    } else if (sFrame % 2 == 0) {
+        SendRuto(ruto, true);
+    }
+}
+
+void RutoPreUpdate(EnRu1* ruto, bool* should) {
+    if (sRutoDriving || sFrame >= sRutoMirrorUntil || IsHeldHere(&ruto->actor)) {
+        return;
+    }
+    // Someone else has her: she only animates here
+    *should = false;
+    SkelAnime_Update(&ruto->skelAnime);
+    EnRu1_UpdateEyes(ruto);
+}
+
+void OnRutoDestroy(EnRu1* ruto) {
+    if (sRutoDriving && IsEnabled() && HasPeers()) {
+        SendRuto(ruto, false, true);
+    }
+    sRutoDriving = false;
+}
+
+void ReadVec(const nlohmann::json& value, Vec3f* out) {
+    if (value.is_array() && value.size() == 3 && value[0].is_number() && value[1].is_number() &&
+        value[2].is_number()) {
+        *out = { value[0].get<f32>(), value[1].get<f32>(), value[2].get<f32>() };
     }
 }
 
@@ -5590,6 +5838,12 @@ void HandlePacket_LightBallReturn(nlohmann::json& payload) {
 void CheckNewActor(Actor* actor, Key key);
 
 void OnShouldActorUpdate(Actor* actor, bool* should) {
+    if (actor->id == ACTOR_EN_RU1) {
+        if (IsEnabled() && HasPeers()) {
+            RutoPreUpdate((EnRu1*)actor, should);
+        }
+        return;
+    }
     if (IsFlagBreakable(actor)) {
         if (IsEnabled()) {
             BreakIfFlagSet(actor);
@@ -5641,6 +5895,12 @@ void OnShouldActorUpdate(Actor* actor, bool* should) {
 }
 
 void OnActorUpdate(Actor* actor) {
+    if (actor->id == ACTOR_EN_RU1) {
+        if (IsEnabled() && HasPeers()) {
+            RutoPostUpdate((EnRu1*)actor);
+        }
+        return;
+    }
     if (actor->id == ACTOR_BG_HIDAN_SEKIZOU) {
         if (IsEnabled() && HasPeers()) {
             BreatheAtOtherLinks(actor);
@@ -5760,6 +6020,10 @@ void OnActorDestroy(Actor* actor) {
     sMovedRot.erase(actor);
     sEyeTimer.erase(actor);
     sSkullAction.erase(actor);
+    sKingZoraAction.erase(actor);
+    if (actor->id == ACTOR_EN_RU1) {
+        OnRutoDestroy((EnRu1*)actor);
+    }
     OnSpawnedDestroy(actor);
     sDerivedKeys.erase(actor);
     sBreakableKeys.erase(actor);
@@ -5796,6 +6060,7 @@ void OnFrame() {
         sRoomSince = now;
     }
     sLastFrameAt = now;
+    WatchCutscene();
     if (sFrame % SLOW_TICK == 0) {
         ForgetDeadInEmptyRooms();
         ForgetGoneInEmptyRooms();
@@ -5954,6 +6219,12 @@ void HandlePacket_PropEvent(nlohmann::json& payload) {
             Audio_PlaySfxGeneral(NA_SE_SY_CORRECT_CHIME, &gSfxDefaultPos, 4, &gSfxDefaultFreqAndVolScale,
                                  &gSfxDefaultFreqAndVolScale, &gSfxDefaultReverb);
         }
+    } else if (kind == "mweep" && actor->id == ACTOR_EN_KZ) {
+        // In the room and free: the camera turns to him like it did for them
+        bool watch = actor->room == gPlayState->roomCtx.curRoom.num && IsFreeForCutscene();
+        if (EnKz_SyncMweep(actor, gPlayState, watch) && watch) {
+            sPropRemote.insert(actor);
+        }
     } else if (kind == "eye" && actor->id == ACTOR_BG_MENKURI_EYE) {
         BgMenkuriEye_SyncShot(actor, gPlayState);
         sPropRemote.insert(actor);
@@ -5964,6 +6235,84 @@ void HandlePacket_PropEvent(nlohmann::json& payload) {
             sPropRemote.insert(actor);
         }
     }
+}
+
+void HandlePacket_Cutscene(nlohmann::json& payload) {
+    if (!IsForThisScene(payload) || !payload.contains("offset") || !payload["offset"].is_number_unsigned() ||
+        payload.value("room", -1) != gPlayState->roomCtx.curRoom.num ||
+        payload.value("age", -1) != gSaveContext.linkAge) {
+        return;
+    }
+    void* segment = (void*)AnchorImage::FromOffset(payload["offset"].get<uint64_t>());
+    if (segment == nullptr || payload.value("check", "") != ScriptCheck(segment) || IsPersonalCutscene(segment)) {
+        return;
+    }
+    if (gPlayState->csCtx.state != CS_STATE_IDLE) {
+        // Their cutscene went on into another one
+        if (gCoopRemoteCutscene && gPlayState->csCtx.segment != segment) {
+            Cutscene_CoopSwitch(gPlayState, segment);
+            sCsLastSegment = segment;
+            sCsRemoteSegment = segment;
+        }
+        return;
+    }
+    if (!IsFreeForCutscene()) {
+        return;
+    }
+    Cutscene_CoopStart(gPlayState, segment);
+    sCsRemoteSegment = segment;
+    sCsRemotePendingUntil = sFrame + 10;
+}
+
+void HandlePacket_Ruto(nlohmann::json& payload) {
+    if (!IsForThisScene(payload) || sRutoDriving) {
+        return;
+    }
+    Actor* actor = FindRuto();
+    if (actor == nullptr || IsHeldHere(actor)) {
+        return;
+    }
+    EnRu1* ruto = (EnRu1*)actor;
+    if (payload.value("gone", false)) {
+        sRutoMirrorUntil = 0;
+        return;
+    }
+    ReadVec(payload["pos"], &actor->world.pos);
+    actor->shape.rot.y = actor->world.rot.y = payload.value("rot", actor->shape.rot.y);
+    actor->velocity = { 0.0f, 0.0f, 0.0f };
+    actor->speedXZ = 0.0f;
+    if (payload.value("carry", false)) {
+        sRutoMirrorUntil = sFrame + 20;
+        ruto->drawConfig = std::clamp(payload.value("draw", 1), 0, 2);
+        ruto->alpha = std::clamp(payload.value("alpha", 255), 0, 255);
+        if (payload.contains("anim") && payload["anim"].is_string()) {
+            void* anim = ResolveAnim(payload["anim"].get<std::string>());
+            if (anim != nullptr && anim != ruto->skelAnime.animation) {
+                Animation_Change(&ruto->skelAnime, (AnimationHeader*)anim, 1.0f, 0.0f,
+                                 Animation_GetLastFrame(anim), ANIMMODE_LOOP, -4.0f);
+            }
+        }
+        f32 frame = payload.value("frame", ruto->skelAnime.curFrame);
+        if (frame >= 0.0f && frame <= ruto->skelAnime.endFrame) {
+            ruto->skelAnime.curFrame = frame;
+        }
+        return;
+    }
+    // Put down: she sits where they left her, and anyone can pick her up again
+    sRutoMirrorUntil = 0;
+    ReadVec(payload["home"], &actor->home.pos);
+    int action = payload.value("action", RUTO_LAST_RESTING);
+    if (action >= RUTO_FIRST_RESTING && action <= RUTO_LAST_RESTING) {
+        ruto->action = action;
+    }
+    if (payload.contains("rooms") && payload["rooms"].is_array() && payload["rooms"].size() == 2) {
+        ruto->roomNum2 = payload["rooms"][0].get<s8>();
+        ruto->roomNum3 = payload["rooms"][1].get<s8>();
+    }
+    ruto->drawConfig = 1;
+    ruto->alpha = 255;
+    actor->gravity = 0.0f;
+    actor->minVelocityY = 0.0f;
 }
 
 void HandlePacket_ActorSpawn(nlohmann::json& payload) {

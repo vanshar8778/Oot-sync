@@ -494,9 +494,40 @@ void func_80065134(PlayState* play, CutsceneContext* csCtx, CsCmdDayTime* cmd) {
 }
 
 // Command 0x3E8: Code Execution (& Terminates Cutscene?)
+// Co-op: set while this game plays a cutscene another player started (see Network/Anchor/ActorSync.cpp)
+s32 gCoopRemoteCutscene = 0;
+
+// Co-op: plays another player's cutscene here too
+void Cutscene_CoopStart(PlayState* play, void* segment) {
+    play->csCtx.segment = segment;
+    gSaveContext.cutsceneTrigger = 1;
+    gCoopRemoteCutscene = 1;
+}
+
+// Co-op: the other player's cutscene went straight on into another one
+void Cutscene_CoopSwitch(PlayState* play, void* segment) {
+    play->csCtx.segment = segment;
+    play->csCtx.frames = 0;
+    play->csCtx.unk_18 = 0xFFFF;
+    D_8015FCC0 = 0xFFFF;
+    D_8015FCC2 = 0xFFFF;
+    D_8015FCC4 = 0xFFFF;
+    play->csCtx.unk_1A = 0;
+    play->csCtx.unk_1B = 0;
+    play->csCtx.state = CS_STATE_SKIPPABLE_EXEC;
+}
+
 void Cutscene_Command_Terminator(PlayState* play, CutsceneContext* csCtx, CsCmdBase* cmd) {
     Player* player = GET_PLAYER(play);
     s32 temp = 0;
+
+    if (gCoopRemoteCutscene) {
+        // Another player's cutscene: where it would take them somewhere, it just ends here
+        if (cmd->startFrame == csCtx->frames) {
+            csCtx->state = CS_STATE_UNSKIPPABLE_INIT;
+        }
+        return;
+    }
 
     bool shouldSkipCommand = cmd->base == 8 && !GameInteractor_Should(VB_PLAY_PULL_MASTER_SWORD_CS, true);
     bool debugCsSkip = CHECK_BTN_ALL(play->state.input[0].press.button, BTN_START) &&

@@ -44,6 +44,8 @@ void HandlePacket_ActorKill(nlohmann::json& payload);
 void HandlePacket_ActorSpawn(nlohmann::json& payload);
 void HandlePacket_PropEvent(nlohmann::json& payload);
 void HandlePacket_Bombs(nlohmann::json& payload);
+void HandlePacket_Cutscene(nlohmann::json& payload);
+void HandlePacket_Ruto(nlohmann::json& payload);
 void KeepActorsNearPeersAwake();
 void HandlePacket_BlockPush(nlohmann::json& payload);
 void HandlePacket_BlockPos(nlohmann::json& payload);

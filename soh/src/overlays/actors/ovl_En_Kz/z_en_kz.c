@@ -467,6 +467,28 @@ void EnKz_Mweep(EnKz* this, PlayState* play) {
     }
 }
 
+// Co-op: another player gave King Zora the letter, so he moves aside here too. With the camera it plays like it did for
+// them; without it (this game's Link is busy) he's just moved. Returns whether he was still in the way.
+s32 EnKz_SyncMweep(Actor* thisx, PlayState* play, s32 withCamera) {
+    EnKz* this = (EnKz*)thisx;
+
+    if (this->actionFunc != EnKz_PreMweepWait) {
+        return false;
+    }
+    if (withCamera) {
+        Animation_ChangeByInfo(&this->skelanime, sAnimationInfo, ENKZ_ANIM_2);
+        this->interactInfo.talkState = NPC_TALK_STATE_IDLE;
+        this->actionFunc = EnKz_SetupMweep;
+    } else {
+        Animation_ChangeByInfo(&this->skelanime, sAnimationInfo, ENKZ_ANIM_1);
+        Inventory_ReplaceItem(play, ITEM_LETTER_RUTO, ITEM_BOTTLE);
+        EnKz_SetMovedPos(this, play);
+        this->actor.speedXZ = 0.0f;
+        this->actionFunc = EnKz_Wait;
+    }
+    return true;
+}
+
 void EnKz_StopMweep(EnKz* this, PlayState* play) {
     Play_ChangeCameraStatus(play, this->gameplayCamera, CAM_STAT_ACTIVE);
     Play_ClearCamera(play, this->cutsceneCamera);
